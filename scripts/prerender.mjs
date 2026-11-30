@@ -274,6 +274,24 @@ function headFor(route) {
   return lines.join('\n    ')
 }
 
+// ---------- Feuille de style intégrée ----------
+
+// La feuille de style est petite : on l'écrit directement dans chaque page
+// au lieu de la charger par une requête séparée, qui retarde l'affichage.
+// Ses liens vers les polices (« ./nom.woff2 », relatifs au dossier assets)
+// sont réécrits pour partir de la page.
+const STYLESHEET_LINK = /<link rel="stylesheet"[^>]*href="[^"]*assets\/([^"]+\.css)"[^>]*>/
+const stylesheetName = template.match(STYLESHEET_LINK)?.[1]
+if (!stylesheetName) fail('lien vers la feuille de style introuvable dans dist/index.html.')
+const stylesheet = await readFile(join(dist, 'assets', stylesheetName), 'utf8')
+if (stylesheet.includes('</style')) fail('la feuille de style contient « </style » : intégration impossible.')
+
+function inlineStylesheet(html, assetsPrefix) {
+  const css = stylesheet.replaceAll('url(./', `url(${assetsPrefix}`)
+  if (!STYLESHEET_LINK.test(html)) fail('lien vers la feuille de style introuvable dans une page générée.')
+  return html.replace(STYLESHEET_LINK, () => `<style>${css}</style>`)
+}
+
 // ---------- Pages ----------
 
 // Les fichiers du build sont référencés par « ./… » : une page rangée dans un
@@ -287,7 +305,7 @@ for (const route of routes) {
   // le HTML n'utilise pas : on la retire pour un code sans remarque au
   // validateur. Les éléments SVG, eux, la gardent (elle y a un sens).
   const markup = render(route).replace(/<(br|hr|img|input|meta|link)\b([^>]*?)\s*\/>/g, '<$1$2>')
-  const html = templateFor(route)
+  const html = inlineStylesheet(templateFor(route), `${rootRel(route)}assets/`)
     .replace(/<html lang="[^"]*">/, `<html lang="${route.lang}">`)
     .replace(HEAD_MARKER, () => headFor(route))
     .replace(ROOT_MARKER, () => `<div id="root" data-route="${route.id}">${markup}</div>`)
@@ -419,8 +437,7 @@ function notFoundHtml() {
     fr: absolute(routeFor('fr', 'home')),
     en: absolute(routeFor('en', 'home')),
   })
-  const html = template
-    .replaceAll('="./', `="${siteUrl}/`)
+  const html = inlineStylesheet(template.replaceAll('="./', `="${siteUrl}/`), `${siteUrl}/assets/`)
     .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
     .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
     .replace(
