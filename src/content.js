@@ -212,7 +212,7 @@ export const content = {
       intro: `Je suis pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Je réalise principalement des tests d'intrusion d'API et d'applications mobiles, ainsi que d'applications web.`,
       paragraphs: [
         "Trois ans de développement d'API Node.js / NestJS en entreprise, scalables et à fort trafic en production, m'ont appris comment elles sont construites\u00a0; le pentest et le bug bounty, comment elles cèdent.",
-        "Je pratique beaucoup le bug bounty. J'ai mené des tests d'intrusion dans le secteur des transports en commun.",
+        "J'ai mené des tests d'intrusion dans de nombreux secteurs, notamment celui des transports en commun, et je participe régulièrement à des programmes de bug bounty.",
         "Ce qui m'anime le plus\u00a0: la rétro-ingénierie, sur Android, sur le web comme sur des applications natives.",
       ],
       linkedin: 'Profil LinkedIn',
@@ -323,7 +323,7 @@ export const content = {
           '3 years of Node.js / NestJS API development in a company, on scalable, high-traffic production APIs',
         ],
         ['Bug bounty', "active bug bounty hunter, listed in Swile's security Hall of Fame"],
-        ['Sector experience', 'penetration tests carried out in the public transport sector'],
+        ['Sector experience', 'penetration tests carried out in many sectors, including public transport'],
       ],
       award: 'Swile security Hall of Fame',
       knowsAbout: [
@@ -479,7 +479,7 @@ export const content = {
       intro: `I am a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. I mainly carry out API and mobile application penetration tests, and also web application tests.`,
       paragraphs: [
         'Three years of building scalable, high-traffic Node.js / NestJS APIs in production at a company taught me how they are put together; pentesting and bug bounty taught me how they give way.',
-        'I do a lot of bug bounty. I have carried out penetration tests in the public transport sector.',
+        'I have carried out penetration tests in many sectors, public transport among them, and regularly take part in bug bounty programmes.',
         'What drives me most: reverse engineering, on Android, on the web and on native applications.',
       ],
       linkedin: 'LinkedIn profile',
