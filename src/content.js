@@ -37,8 +37,8 @@ export const content = {
   fr: {
     meta: {
       // Balise <title> : 65 caractères au plus. Description : 160 au plus.
-      title: `Camille HACQUET | Pentester freelance API & mobile, ${place.locality}`,
-      description: `Camille HACQUET, pentester freelance à ${place.locality} (${place.region.fr})\u00a0: tests d'intrusion API, mobile et web, rétro-ingénierie Android, développement d'API NestJS.`,
+      title: `Pentest à ${place.locality} | Camille HACQUET, pentester freelance`,
+      description: `Pentest à ${place.locality} (${place.region.fr}) par Camille HACQUET, pentester freelance\u00a0: tests d'intrusion API, mobile et web, rétro-ingénierie, développement d'API NestJS.`,
       legalTitle: 'Camille HACQUET | Mentions légales',
       legalDescription:
         'Mentions légales du site de Camille HACQUET, pentester et développeur backend freelance\u00a0: éditeur, hébergement, propriété intellectuelle, données personnelles.',
@@ -50,7 +50,7 @@ export const content = {
       notFoundTitle: 'Camille HACQUET | Page introuvable',
       // Données structurées (schema.org), invisibles sur la page.
       jobTitle: 'Pentester et développeur backend freelance',
-      bio: `Camille HACQUET est pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Il réalise principalement des tests d'intrusion d'API et d'applications mobiles, ainsi que d'applications web.`,
+      bio: `Camille HACQUET est pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Il réalise principalement des pentests (tests d'intrusion) d'API et d'applications mobiles, ainsi que d'applications web.`,
       award: 'Hall of Fame sécurité de Swile',
       knowsAbout: [
         "Tests d'intrusion",
@@ -85,7 +85,7 @@ export const content = {
       sep: '\u00a0: ',
     },
     hero: {
-      eyebrow: 'Pentester freelance à Lannion',
+      eyebrow: 'Pentest freelance à Lannion',
       title: [
         'Faites tester vos API et vos applications mobiles',
         "avant que les attaquants ne s'en chargent.",
@@ -209,7 +209,7 @@ export const content = {
       // Premier paragraphe de la section, à la première personne comme le
       // reste du site. La version à la troisième personne (meta.bio) ne sert
       // qu'aux données structurées et à llms.txt, invisibles sur la page.
-      intro: `Je suis pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Je réalise principalement des tests d'intrusion d'API et d'applications mobiles, ainsi que d'applications web.`,
+      intro: `Je suis pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Je réalise principalement des pentests (tests d'intrusion) d'API et d'applications mobiles, ainsi que d'applications web.`,
       paragraphs: [
         "Trois ans de développement d'API Node.js / NestJS en entreprise, scalables et à fort trafic en production, m'ont appris comment elles sont construites\u00a0; le pentest et le bug bounty, comment elles cèdent.",
         "J'ai mené des tests d'intrusion dans de nombreux secteurs, notamment celui des transports en commun, et je participe régulièrement à des programmes de bug bounty.",
@@ -299,8 +299,8 @@ export const content = {
 
   en: {
     meta: {
-      title: `Camille HACQUET | Freelance API & mobile pentester, ${place.countryName.en}`,
-      description: `Camille HACQUET, freelance pentester in ${place.locality}, ${place.region.en}: API, mobile and web penetration testing, Android reverse engineering, NestJS API development.`,
+      title: `Pentest in ${place.locality}, ${place.countryName.en} | Camille HACQUET, freelance pentester`,
+      description: `Pentest in ${place.locality}, ${place.region.en} by Camille HACQUET, freelance pentester: API, mobile and web penetration testing, reverse engineering, NestJS API development.`,
       legalTitle: 'Camille HACQUET | Legal notice',
       legalDescription:
         'Legal notice for the website of Camille HACQUET, freelance pentester and backend developer: publisher, hosting, intellectual property and personal data.',
@@ -310,7 +310,7 @@ export const content = {
       ogImageAlt: 'Camille HACQUET | API, mobile and web pentest, reverse engineering, backend development',
       notFoundTitle: 'Camille HACQUET | Page not found',
       jobTitle: 'Freelance pentester and backend developer',
-      bio: `Camille HACQUET is a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. He mainly performs API and mobile application penetration tests, and also web application tests.`,
+      bio: `Camille HACQUET is a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. He mainly performs API and mobile application pentests (penetration tests), and also web application tests.`,
       // Lignes « Key facts » de llms.txt : des phrases explicites, lisibles
       // hors contexte (llms.txt n'est publié qu'en anglais).
       keyFacts: [
@@ -358,7 +358,7 @@ export const content = {
       sep: ': ',
     },
     hero: {
-      eyebrow: 'Freelance pentester in Lannion, Brittany',
+      eyebrow: 'Freelance pentest in Lannion, Brittany',
       title: ['Get your APIs and mobile apps tested', 'before attackers get to them.'],
       lead: 'Pentester, backend developer and bug hunter: I find your flaws and give you what you need to fix them.',
       primary: 'Describe your project by email',
@@ -476,7 +476,7 @@ export const content = {
     about: {
       eyebrow: 'About',
       title: 'Camille HACQUET',
-      intro: `I am a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. I mainly carry out API and mobile application penetration tests, and also web application tests.`,
+      intro: `I am a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. I mainly carry out API and mobile application pentests (penetration tests), and also web application tests.`,
       paragraphs: [
         'Three years of building scalable, high-traffic Node.js / NestJS APIs in production at a company taught me how they are put together; pentesting and bug bounty taught me how they give way.',
         'I have carried out penetration tests in many sectors, public transport among them, and regularly take part in bug bounty programmes.',
