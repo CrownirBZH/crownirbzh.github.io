@@ -10,7 +10,6 @@ export default function NotFound({ homeUrls }) {
           <a className="brand" href={homeUrls.fr} aria-label={site.name}>
             <span className="brand__first">{site.firstName}</span>{' '}
             <span className="brand__last">{site.lastName}</span>
-            <span className="brand__cursor" aria-hidden="true" />
           </a>
           <h1>404</h1>
           {Object.keys(content).map((lang) => {

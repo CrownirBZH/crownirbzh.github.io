@@ -35,6 +35,14 @@ export const LinkedInIcon = () => (
   </svg>
 )
 
+// Souris dont la molette descend : invitation à faire défiler la page.
+export const ScrollIcon = () => (
+  <svg width="26" height="42" viewBox="0 0 26 42" fill="none" aria-hidden="true">
+    <rect x="1.25" y="1.25" width="23.5" height="39.5" rx="11.75" stroke="currentColor" strokeWidth="1.5" />
+    <circle className="scroll-cue__wheel" cx="13" cy="11" r="2.6" fill="currentColor" />
+  </svg>
+)
+
 // Logo du site (le même dessin que le favicon), sans son fond : les lettres
 // C et H soulignées d'un trait violet. Le cadre (viewBox) englobe tout le
 // dessin, épaisseur des traits comprise : de x = 5 à 54 et de y = 15 à 54.

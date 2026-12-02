@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import External from './components/External.jsx'
-import { ArrowIcon, LinkedInIcon, Logo, MailIcon } from './components/Icons.jsx'
+import Figure from './components/Figures.jsx'
+import HeroRibbon from './components/HeroRibbon.jsx'
+import { ArrowIcon, LinkedInIcon, Logo, MailIcon, ScrollIcon } from './components/Icons.jsx'
 import Legal from './components/Legal.jsx'
 import Reveal from './components/Reveal.jsx'
-import Terminal from './components/Terminal.jsx'
 import { content, site } from './content.js'
 import { href, routeFor, sectionFromPath, sectionHref } from './routes.js'
 
@@ -14,6 +15,17 @@ import { href, routeFor, sectionFromPath, sectionHref } from './routes.js'
 // Année figée à la compilation (voir vite.config.js) : le HTML prérendu et le
 // navigateur affichent ainsi exactement la même valeur.
 const YEAR = __BUILD_YEAR__
+
+// Illustration de chaque carte de la section pentest, dans l'ordre de
+// content.js.
+const PENTEST_FIGURES = ['api', 'mobile', 'web']
+
+// Premier écran au défilement : part du défilement que le bloc de titre
+// rattrape (0,45 : il descend à un peu plus de la moitié de la vitesse de la
+// page), et fraction de la hauteur de fenêtre au bout de laquelle il a
+// disparu.
+const HERO_PARALLAX = 0.45
+const HERO_FADE_END = 0.6
 
 const NAV_SECTIONS = ['pentest', 'reverse', 'dev', 'about']
 
@@ -101,7 +113,6 @@ function Brand({ t, links, onNavigate }) {
     >
       <span className="brand__first">{site.firstName}</span>{' '}
       <span className="brand__last">{site.lastName}</span>
-      <span className="brand__cursor" aria-hidden="true" />
     </a>
   )
 }
@@ -167,17 +178,44 @@ function Header({ t, route, links, onNavigate }) {
 
 function Home({ t, mailto, links, onNavigate }) {
   const faqItems = t.faq.items.filter((item) => !item.draft)
+  const copyRef = useRef(null)
+
+  // Au défilement, le bloc de titre du premier écran descend moins vite que
+  // la page et s'efface peu à peu. Rien ne bouge si le visiteur a demandé
+  // moins d'animations ; sans JavaScript, le bloc reste simplement en place.
+  useEffect(() => {
+    // Les deux variables sont posées sur la section : le bloc de titre et
+    // l'icône de défilement les lisent tous les deux.
+    const copy = copyRef.current?.closest('.hero')
+    if (!copy || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = Math.min(window.scrollY, window.innerHeight)
+      copy.style.setProperty('--hero-shift', `${(y * HERO_PARALLAX).toFixed(1)}px`)
+      copy.style.setProperty(
+        '--hero-fade',
+        Math.max(0, 1 - y / (window.innerHeight * HERO_FADE_END)).toFixed(3),
+      )
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
 
   return (
     <>
       <section className="hero" id="top" tabIndex={-1}>
-        <div className="hero__glow" aria-hidden="true" />
-        <div className="container hero__grid">
-          <div className="hero__copy">
+        <HeroRibbon />
+        <div className="container hero__main">
+          <div className="hero__copy" ref={copyRef}>
             <h1>
-              <span className="eyebrow">{t.hero.eyebrow}</span>
-              <span className="sr-only">{t.nav.sep}</span>
-              <br className="reader-break" />
               {t.hero.title[0]} <span className="accent">{t.hero.title[1]}</span>
             </h1>
             <p className="lead">{t.hero.lead}</p>
@@ -199,43 +237,34 @@ function Home({ t, mailto, links, onNavigate }) {
               </li>
             </ul>
           </div>
-          <Terminal label={t.hero.terminalAlt} lines={t.hero.terminal} />
         </div>
-
-        <div className="container hero__facts">
-          <ul className="facts">
-            {t.facts.map((fact) => (
-              <li key={fact.value}>
-                <strong className="facts__value">{fact.value}</strong>
-                <br className="reader-break" />
-                <span className="facts__label">
-                  {fact.label}
-                  {fact.link && (
-                    <>
-                      {' '}
-                      <External
-                        className="link"
-                        href={site.hallOfFame}
-                        text={fact.linkLabel}
-                        newWindow={t.nav.newWindow}
-                      />
-                    </>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* Invitation à défiler : mène à la première section. */}
+        <a
+          className="scroll-cue"
+          href={links.pentest}
+          aria-label={t.nav.scroll}
+          onClick={(event) => onNavigate(event, 'pentest')}
+        >
+          <ScrollIcon />
+        </a>
       </section>
 
       <section className="section" id="pentest" tabIndex={-1}>
         <div className="container">
-          <SectionHead t={t} {...t.pentest} />
-          <div className="cards">
+          <div className="intro">
+            <SectionHead t={t} eyebrow={t.pentest.eyebrow} title={t.pentest.title} />
+            <p className="lead">{t.pentest.lead}</p>
+          </div>
+          <div className="figs">
             {t.pentest.cards.map((card, i) => (
-              <Reveal as="article" className="card" key={card.title} delay={i * 80}>
-                <h3>{card.title}</h3>
-                <p>{card.text}</p>
+              <Reveal as="article" className="fig-card" key={card.title} delay={i * 80}>
+                <div className="fig-card__art">
+                  <Figure name={PENTEST_FIGURES[i]} />
+                </div>
+                <div className="fig-card__body">
+                  <h3>{card.title}</h3>
+                  <p>{card.text}</p>
+                </div>
               </Reveal>
             ))}
           </div>
@@ -248,59 +277,44 @@ function Home({ t, mailto, links, onNavigate }) {
         </div>
       </section>
 
+      {/* Le titre précède l'illustration dans le HTML ; sur grand écran,
+          le CSS (.feature--flip) affiche l'illustration à gauche. */}
       <section className="section section--alt" id="reverse" tabIndex={-1}>
-        <div className="container split">
-          <SectionHead t={t} {...t.reverse} />
-          <ol className="stack-list">
-            {t.reverse.items.map((item, i) => (
-              <Reveal as="li" key={item.title} delay={i * 80}>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
+        <div className="container feature feature--flip">
+          <div>
+            <SectionHead t={t} {...t.reverse} />
+            <Rows items={t.reverse.items} />
+          </div>
+          <Reveal className="feature__art">
+            <Figure name="code" />
+          </Reveal>
         </div>
       </section>
 
       <section className="section" id="dev" tabIndex={-1}>
-        {/* Le titre précède le panneau dans le HTML ; sur grand écran, le CSS
-            (.split--reverse) l'affiche à droite. */}
-        <div className="container split split--reverse">
-          <SectionHead t={t} {...t.dev} />
-          <Reveal className="panel">
-            <ul className="panel__list">
-              {t.dev.items.map((item) => (
-                <li key={item.title}>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </li>
-              ))}
-            </ul>
-            <ul className="tags tags--bright">
-              {t.dev.stack.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
+        <div className="container feature">
+          <div>
+            <SectionHead t={t} {...t.dev} />
+            <Rows items={t.dev.items} />
+          </div>
+          <Reveal className="feature__art">
+            <Figure name="stack" />
           </Reveal>
         </div>
       </section>
 
       <section className="section section--alt" id="why" tabIndex={-1}>
         <div className="container">
-          <Reveal as="h2" className="center">
-            {t.why.title}
-          </Reveal>
-          <div className="cards cards--2">
+          <Reveal as="h2">{t.why.title}</Reveal>
+          <div className="notes">
             {t.why.cards.map((card, i) => (
-              <Reveal as="article" className="card card--plain" key={card.title} delay={(i % 2) * 80}>
+              <Reveal as="article" className="note" key={card.title} delay={(i % 2) * 80}>
                 <h3>{card.title}</h3>
                 <p>{card.text}</p>
               </Reveal>
             ))}
           </div>
-          <div className="actions actions--center section-cta">
+          <div className="actions section-cta">
             <a
               className="btn btn--primary"
               href={links.contact}
@@ -343,11 +357,11 @@ function Home({ t, mailto, links, onNavigate }) {
 
       {faqItems.length > 0 && (
         <section className="section section--alt" id="faq" tabIndex={-1}>
-          <div className="container">
+          <div className="container split">
             <SectionHead t={t} {...t.faq} />
             <div className="faq">
-              {faqItems.map((item, i) => (
-                <Reveal as="article" className="card card--plain" key={item.q} delay={(i % 2) * 80}>
+              {faqItems.map((item) => (
+                <Reveal as="article" className="faq__item" key={item.q}>
                   <h3>{item.q}</h3>
                   <p>{item.a}</p>
                 </Reveal>
@@ -357,7 +371,7 @@ function Home({ t, mailto, links, onNavigate }) {
         </section>
       )}
 
-      <section className="section" id="contact" tabIndex={-1}>
+      <section className="section contact" id="contact" tabIndex={-1}>
         <div className="container">
           <Reveal className="cta">
             <h2>
@@ -367,7 +381,7 @@ function Home({ t, mailto, links, onNavigate }) {
               {t.contact.title}
             </h2>
             <p className="lead">{t.contact.lead}</p>
-            <ul className="actions actions--center">
+            <ul className="actions">
               <li>
                 <a className="btn btn--primary" href={mailto}>
                   <MailIcon />
@@ -389,6 +403,21 @@ function Home({ t, mailto, links, onNavigate }) {
         </div>
       </section>
     </>
+  )
+}
+
+// Liste réglée et numérotée (le numéro vient du CSS) : un titre et un texte
+// par ligne.
+function Rows({ items }) {
+  return (
+    <ol className="rows">
+      {items.map((item, i) => (
+        <Reveal as="li" key={item.title} delay={i * 80}>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </Reveal>
+      ))}
+    </ol>
   )
 }
 

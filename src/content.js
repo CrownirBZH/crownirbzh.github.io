@@ -79,13 +79,14 @@ export const content = {
       home: "Retour à l'accueil",
       label: 'Navigation principale',
       skip: 'Aller au contenu',
+      // Nom accessible de l'icône de défilement, en bas du premier écran.
+      scroll: 'Voir la suite',
       // Textes lus par les lecteurs d'écran, invisibles à l'écran.
       homeLabel: 'Camille HACQUET, accueil',
       newWindow: '(nouvelle fenêtre)',
       sep: '\u00a0: ',
     },
     hero: {
-      eyebrow: 'Pentest freelance à Lannion',
       title: [
         'Faites tester vos API et vos applications mobiles',
         "avant que les attaquants ne s'en chargent.",
@@ -93,35 +94,7 @@ export const content = {
       lead: 'Pentester, développeur backend et bug hunter\u00a0: je trouve vos failles et vous donne de quoi les corriger.',
       primary: 'Décrire votre projet par email',
       secondary: 'Voir mon LinkedIn',
-      terminalAlt:
-        "Illustration\u00a0: décompilation d'une application Android, contournement de l'épinglage de certificat, puis accès aux données d'un autre utilisateur par l'API.",
-      terminal: [
-        { kind: 'cmd', text: 'jadx -d out/ app-release.apk' },
-        { kind: 'ok', text: '[+] sources décompilées' },
-        { kind: 'cmd', text: 'frida -U -f com.example.app -l unpin.js' },
-        { kind: 'ok', text: '[+] certificate pinning contourné' },
-        { kind: 'cmd', text: 'curl -H "Authorization: Bearer $TOKEN_A" \\' },
-        { kind: 'cont', text: 'https://api.example.com/v2/users/B/orders' },
-        { kind: 'out', text: 'HTTP/2 200', note: '(devrait être 403)' },
-        { kind: 'alert', text: "[!] BOLA\u00a0: accès aux données d'un autre utilisateur" },
-      ],
     },
-    facts: [
-      {
-        value: 'Transports',
-        label: "tests d'intrusion menés dans le secteur des transports en commun",
-      },
-      {
-        value: '3 ans',
-        label: "de développement d'API Node.js / NestJS en entreprise",
-      },
-      {
-        value: 'Bug bounty',
-        label: 'chasseur actif, cité au',
-        link: true,
-        linkLabel: 'Hall of Fame sécurité de Swile',
-      },
-    ],
     pentest: {
       eyebrow: "Tests d'intrusion API, mobile et web",
       cta: 'Décrire votre périmètre par email',
@@ -179,7 +152,6 @@ export const content = {
           text: "Authentification, contrôle d'accès et validation des entrées pensés avec les réflexes d'un attaquant.",
         },
       ],
-      stack: ['Node.js', 'NestJS', 'REST'],
     },
     why: {
       title: 'Pourquoi travailler avec moi\u00a0?',
@@ -187,7 +159,7 @@ export const content = {
       cards: [
         {
           title: 'Un seul interlocuteur',
-          text: 'Vous échangez directement avec la personne qui cadre la mission, réalise les tests et rédige le rapport.',
+          text: 'Je cadre la mission, je mène les tests et je rédige le rapport\u00a0: vos questions arrivent à celui qui a trouvé la faille.',
         },
         {
           title: "Le regard d'un développeur",
@@ -353,45 +325,17 @@ export const content = {
       home: 'Back to home',
       label: 'Main navigation',
       skip: 'Skip to content',
+      scroll: 'See more',
       homeLabel: 'Camille HACQUET, home',
       newWindow: '(new window)',
       sep: ': ',
     },
     hero: {
-      eyebrow: 'Freelance pentest in Lannion, Brittany',
       title: ['Get your APIs and mobile apps tested', 'before attackers get to them.'],
       lead: 'Pentester, backend developer and bug hunter: I find your flaws and give you what you need to fix them.',
       primary: 'Describe your project by email',
       secondary: 'View my LinkedIn',
-      terminalAlt:
-        "Illustration: decompiling an Android app, bypassing certificate pinning, then reaching another user's data through the API.",
-      terminal: [
-        { kind: 'cmd', text: 'jadx -d out/ app-release.apk' },
-        { kind: 'ok', text: '[+] sources decompiled' },
-        { kind: 'cmd', text: 'frida -U -f com.example.app -l unpin.js' },
-        { kind: 'ok', text: '[+] certificate pinning bypassed' },
-        { kind: 'cmd', text: 'curl -H "Authorization: Bearer $TOKEN_A" \\' },
-        { kind: 'cont', text: 'https://api.example.com/v2/users/B/orders' },
-        { kind: 'out', text: 'HTTP/2 200', note: '(should be 403)' },
-        { kind: 'alert', text: "[!] BOLA: access to another user's data" },
-      ],
     },
-    facts: [
-      {
-        value: 'Transport',
-        label: 'penetration tests carried out in the public transport sector',
-      },
-      {
-        value: '3 years',
-        label: 'building Node.js / NestJS APIs in a company setting',
-      },
-      {
-        value: 'Bug bounty',
-        label: 'active hunter, listed in',
-        link: true,
-        linkLabel: "Swile's security Hall of Fame",
-      },
-    ],
     pentest: {
       eyebrow: 'API, mobile and web penetration testing',
       cta: 'Describe your scope by email',
@@ -449,7 +393,6 @@ export const content = {
           text: "Authentication, access control and input validation designed with an attacker's reflexes.",
         },
       ],
-      stack: ['Node.js', 'NestJS', 'REST'],
     },
     why: {
       title: 'Why work with me?',
@@ -457,7 +400,7 @@ export const content = {
       cards: [
         {
           title: 'One point of contact',
-          text: 'You talk directly to the person who scopes the engagement, runs the tests and writes the report.',
+          text: 'I scope the engagement, run the tests and write the report: your questions go to the person who found the flaw.',
         },
         {
           title: "A developer's eye",

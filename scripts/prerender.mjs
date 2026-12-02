@@ -91,7 +91,7 @@ for (const marker of [HEAD_MARKER, ROOT_MARKER]) {
 if (!/<html lang="[^"]*">/.test(template)) fail('balise <html lang="…"> absente du gabarit.')
 
 const assets = await readdir(join(dist, 'assets'))
-const fontFiles = ['manrope-latin-wght-normal', 'jetbrains-mono-latin-wght-normal'].map((name) => {
+const fontFiles = ['manrope-latin-wght-normal'].map((name) => {
   const file = assets.find((asset) => asset.startsWith(`${name}-`) && asset.endsWith('.woff2'))
   if (!file) warn(`police "${name}" introuvable dans dist/assets : pas de préchargement.`)
   return file
