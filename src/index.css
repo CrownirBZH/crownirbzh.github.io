@@ -383,6 +383,8 @@ h2 > .eyebrow {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  /* Calque à part : le ruban n'est pas redessiné quand le titre bouge. */
+  transform: translateZ(0);
   /* Le ruban s'éteint juste avant le bas du premier écran. */
   -webkit-mask-image: linear-gradient(#000 80%, transparent);
   mask-image: linear-gradient(#000 80%, transparent);
@@ -400,10 +402,66 @@ h2 > .eyebrow {
 /* Le texte tient dans la moitié gauche ; le ruban occupe la droite. */
 .hero__copy {
   max-width: 640px;
-  /* Décalage et fondu pilotés par le défilement (voir App.jsx). */
-  transform: translate3d(0, var(--hero-shift, 0), 0);
+  /* Repli : fondu piloté par script (voir App.jsx) quand le navigateur ne
+     connaît pas les animations calées sur le défilement. */
   opacity: var(--hero-fade, 1);
-  will-change: transform, opacity;
+}
+
+/* Au défilement, le bloc de titre descend à 45 % de la vitesse de la page et
+   s'efface sur les 60 premiers pour cent d'une hauteur de fenêtre. Animation
+   calée sur le défilement : le navigateur la joue lui-même, image par image,
+   sans script. Réservée à l'ordinateur (écran large, souris) : sur
+   téléphone et tablette, rien ne bouge. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 961px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero__copy {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100svh;
+      will-change: transform, opacity;
+    }
+
+    .scroll-cue {
+      animation: hero-fade linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 60svh;
+    }
+  }
+}
+
+/* L'icône de défilement n'existe que là où le premier écran occupe toute la
+   fenêtre et où l'on défile à la souris. */
+@media (min-width: 961px) and (min-height: 660px) and (hover: hover) and (pointer: fine) {
+  .hero .scroll-cue {
+    display: block;
+  }
+}
+
+@keyframes hero-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 0;
+  }
+
+  100% {
+    transform: translate3d(0, 45svh, 0);
+    opacity: 0;
+  }
+}
+
+/* L'icône garde son centrage horizontal pendant le fondu. */
+@keyframes hero-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 .hero h1 {
@@ -418,8 +476,8 @@ h2 > .eyebrow {
 
 /* ---------- Icône de défilement ---------- */
 
-/* Affichée seulement quand le premier écran occupe toute la fenêtre (voir la
-   media query plus bas). Elle s'efface au défilement, comme le titre. */
+/* Affichée seulement sur ordinateur, quand le premier écran occupe toute la
+   fenêtre. Elle s'efface au défilement, comme le titre. */
 .scroll-cue {
   display: none;
   position: absolute;
@@ -587,10 +645,6 @@ h2 > .eyebrow {
        déborder sur la suite. */
     min-height: 100svh;
     padding-top: var(--header-h);
-  }
-
-  .scroll-cue {
-    display: block;
   }
 
   /* Le bloc de titre est centré dans la hauteur restante. */

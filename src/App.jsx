@@ -20,12 +20,12 @@ const YEAR = __BUILD_YEAR__
 // content.js.
 const PENTEST_FIGURES = ['api', 'mobile', 'web']
 
-// Premier écran au défilement : part du défilement que le bloc de titre
-// rattrape (0,45 : il descend à un peu plus de la moitié de la vitesse de la
-// page), et fraction de la hauteur de fenêtre au bout de laquelle il a
-// disparu.
-const HERO_PARALLAX = 0.45
+// Repli du fondu au défilement : fraction de la hauteur de fenêtre au bout
+// de laquelle le bloc de titre a disparu. Même valeur que dans index.css
+// (60svh).
 const HERO_FADE_END = 0.6
+const HERO_EFFECT_QUERY =
+  '(min-width: 961px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
 const NAV_SECTIONS = ['pentest', 'reverse', 'dev', 'about']
 
@@ -181,22 +181,23 @@ function Home({ t, mailto, links, onNavigate }) {
   const copyRef = useRef(null)
 
   // Au défilement, le bloc de titre du premier écran descend moins vite que
-  // la page et s'efface peu à peu. Rien ne bouge si le visiteur a demandé
-  // moins d'animations ; sans JavaScript, le bloc reste simplement en place.
+  // la page et s'efface peu à peu. C'est le CSS qui s'en charge, calé
+  // directement sur le défilement (voir « hero-drift » dans index.css) : le
+  // navigateur l'anime sans passer par ce script, donc sans saccade.
+  // Ce qui suit n'est qu'un repli pour les navigateurs qui ne connaissent
+  // pas encore ces animations : un simple fondu, sans décalage, car un
+  // décalage recalculé par script est toujours en retard sur le défilement.
   useEffect(() => {
-    // Les deux variables sont posées sur la section : le bloc de titre et
-    // l'icône de défilement les lisent tous les deux.
-    const copy = copyRef.current?.closest('.hero')
-    if (!copy || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const hero = copyRef.current?.closest('.hero')
+    if (!hero || window.CSS?.supports?.('animation-timeline: scroll()')) return
+    // Même condition que dans index.css : ordinateur seulement, et pas si le
+    // visiteur a demandé moins d'animations.
+    if (!window.matchMedia?.(HERO_EFFECT_QUERY).matches) return
     let frame = 0
     const update = () => {
       frame = 0
-      const y = Math.min(window.scrollY, window.innerHeight)
-      copy.style.setProperty('--hero-shift', `${(y * HERO_PARALLAX).toFixed(1)}px`)
-      copy.style.setProperty(
-        '--hero-fade',
-        Math.max(0, 1 - y / (window.innerHeight * HERO_FADE_END)).toFixed(3),
-      )
+      const fade = 1 - window.scrollY / (window.innerHeight * HERO_FADE_END)
+      hero.style.setProperty('--hero-fade', Math.min(1, Math.max(0, fade)).toFixed(3))
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
