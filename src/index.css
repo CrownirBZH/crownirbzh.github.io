@@ -2007,8 +2007,11 @@ h4 {
   }
 
   /* FAQ : quatre questions en deux colonnes, liseré violet. */
+  /* align-items: start : chaque question garde sa propre hauteur, le
+     liseré violet s'arrête à la fin de sa réponse. */
   #faq .faq {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: clamp(1.75rem, 4.5vh, 2.75rem) var(--grid-gap);
   }
 
