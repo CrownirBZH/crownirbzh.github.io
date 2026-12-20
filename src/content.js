@@ -46,11 +46,26 @@ export const content = {
       ogTitle: 'Camille HACQUET | Pentester & développeur backend freelance',
       ogDescription:
         "Tests d'intrusion API, mobile et web, rétro-ingénierie, développement d'API Node.js / NestJS.",
-      ogImageAlt: 'Camille HACQUET | Pentest API, mobile et web, rétro-ingénierie, développement backend',
+      // Texte de remplacement : transcription exacte du texte de l'image.
+      ogImageAlt: 'Camille HACQUET | Pentest API, mobile, web | Reverse engineering | Backend',
       notFoundTitle: 'Camille HACQUET | Page introuvable',
       // Données structurées (schema.org), invisibles sur la page.
       jobTitle: 'Pentester et développeur backend freelance',
       bio: `Camille HACQUET est pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Il réalise principalement des pentests (tests d'intrusion) d'API et d'applications mobiles, ainsi que d'applications web.`,
+      // Lignes « Faits clés » de llms.txt (version française) : des phrases
+      // explicites, lisibles hors contexte.
+      keyFacts: [
+        [
+          'Activité principale',
+          "tests d'intrusion, principalement d'API et d'applications mobiles, ainsi que d'applications web",
+        ],
+        [
+          'Expérience en développement',
+          "3 ans de développement d'API Node.js / NestJS en entreprise, scalables et à fort trafic en production",
+        ],
+        ['Bug bounty', 'chasseur de bugs actif, inscrit au Hall of Fame sécurité de Swile'],
+        ['Secteurs', "tests d'intrusion menés dans de nombreux secteurs, dont les transports en commun"],
+      ],
       award: 'Hall of Fame sécurité de Swile',
       knowsAbout: [
         "Tests d'intrusion",
@@ -74,13 +89,13 @@ export const content = {
       reverse: 'Rétro-ingénierie',
       dev: 'Développement',
       about: 'À propos',
+      faq: 'FAQ',
+      contact: 'Contact',
       cta: 'Me contacter',
       langLabel: 'Langue',
       home: "Retour à l'accueil",
       label: 'Navigation principale',
       skip: 'Aller au contenu',
-      // Nom accessible de l'icône de défilement, en bas du premier écran.
-      scroll: 'Voir la suite',
       // Textes lus par les lecteurs d'écran, invisibles à l'écran.
       homeLabel: 'Camille HACQUET, accueil',
       newWindow: '(nouvelle fenêtre)',
@@ -93,11 +108,9 @@ export const content = {
       ],
       lead: 'Pentester, développeur backend et bug hunter\u00a0: je trouve vos failles et vous donne de quoi les corriger.',
       primary: 'Décrire votre projet par email',
-      secondary: 'Voir mon LinkedIn',
     },
     pentest: {
       eyebrow: "Tests d'intrusion API, mobile et web",
-      cta: 'Décrire votre périmètre par email',
       title: "Trouver ce qu'un attaquant trouverait, et vous l'expliquer.",
       lead: 'Mon terrain de prédilection\u00a0: les API et les applications mobiles qui les consomment. Chaque mission se termine par un rapport dont vos développeurs peuvent rejouer chaque faille, puis la corriger.',
       cards: [
@@ -114,6 +127,41 @@ export const content = {
           text: 'Front, back et sessions\u00a0: injections, XSS, défauts de cloisonnement entre comptes, erreurs de configuration.',
         },
       ],
+      // Les trois premières étapes reprennent les textes déjà validés de
+      // l'ancienne section « Pourquoi travailler avec moi ».
+      method: {
+        title: "Déroulé d'une mission",
+        steps: [
+          {
+            name: 'Cadrage',
+            text: "Nous définissons ensemble le périmètre, la durée et le niveau d'information (boîte noire, grise ou blanche), selon votre contexte et vos contraintes. Je cadre la mission, je mène les tests et je rédige le rapport\u00a0: vos questions arrivent à celui qui a trouvé la faille.",
+          },
+          {
+            name: 'Tests',
+            text: "Je cherche ce qu'un attaquant chercherait\u00a0: authentification, contrôle d'accès, logique métier, échanges entre l'application et son serveur. Le bug bounty m'a appris à chercher sur des cibles réelles, déjà auditées, où les failles évidentes ont disparu.",
+          },
+          {
+            name: 'Rapport',
+            text: "Chaque vulnérabilité est décrite pour que vos développeurs puissent la rejouer, puis la corriger. Les recommandations tiennent compte de la réalité de votre code\u00a0: c'est le regard d'un développeur, pas une liste générique.",
+          },
+          // À CONFIRMER : contre-test inclus ? à quelles conditions ?
+          {
+            name: 'Contre-test',
+            text: 'Une fois les corrections déployées, je vérifie que chaque faille signalée est bien fermée, et le rapport est mis à jour avec le résultat de ce contre-test.',
+          },
+        ],
+      },
+      // À CONFIRMER : plan du rapport proposé, à valider ou corriger.
+      report: {
+        title: 'Ce que vous recevez',
+        items: [
+          'Une synthèse lisible par la direction, avec le niveau de risque global',
+          'Le périmètre, la méthode et les limites du test',
+          'La liste des vulnérabilités, classées par gravité',
+          'Pour chaque faille\u00a0: impact, étapes pour la rejouer, correction recommandée',
+          'Le résultat du contre-test',
+        ],
+      },
     },
     reverse: {
       eyebrow: 'Rétro-ingénierie Android, web et applications natives',
@@ -138,59 +186,36 @@ export const content = {
       eyebrow: "Développement d'API Node.js / NestJS",
       title: "Des API conçues par quelqu'un qui passe son temps à en casser.",
       lead: 'Développeur backend spécialisé Node.js et NestJS, je conçois et développe des API avec la sécurité intégrée dès le départ, et non ajoutée après coup.',
-      items: [
+      // Fiche technique : une clé, une valeur.
+      spec: [
+        { k: 'Stack', v: 'Node.js, NestJS' },
+        { k: 'Expérience', v: "Trois ans d'API scalables, très sollicitées en production" },
         {
-          title: "Conception et développement d'API",
-          text: "Conception et développement d'API backend en Node.js / NestJS.",
-        },
-        {
-          title: 'API à fort trafic',
-          text: "Trois ans de développement d'API scalables, très sollicitées en production.",
-        },
-        {
-          title: 'Sécurité dès la conception',
-          text: "Authentification, contrôle d'accès et validation des entrées pensés avec les réflexes d'un attaquant.",
-        },
-      ],
-    },
-    why: {
-      title: 'Pourquoi travailler avec moi\u00a0?',
-      cta: 'Parler de votre mission',
-      cards: [
-        {
-          title: 'Un seul interlocuteur',
-          text: 'Je cadre la mission, je mène les tests et je rédige le rapport\u00a0: vos questions arrivent à celui qui a trouvé la faille.',
-        },
-        {
-          title: "Le regard d'un développeur",
-          text: 'Des vulnérabilités reproductibles et des recommandations qui tiennent compte de la réalité de votre code.',
-        },
-        {
-          title: "L'habitude du terrain",
-          text: "Le bug bounty m'a appris à chercher sur des cibles réelles, déjà auditées, où les failles évidentes ont disparu.",
-        },
-        {
-          title: 'Prestations sur mesure',
-          text: "Périmètre, durée et niveau d'information (boîte noire, grise ou blanche) sont définis avec vous, selon votre contexte et vos contraintes.",
+          k: 'Approche',
+          v: "Sécurité dès la conception\u00a0: authentification, contrôle d'accès et validation des entrées pensés avec les réflexes d'un attaquant",
         },
       ],
     },
     about: {
-      eyebrow: 'À propos',
       title: 'Camille HACQUET',
       // Premier paragraphe de la section, à la première personne comme le
       // reste du site. La version à la troisième personne (meta.bio) ne sert
       // qu'aux données structurées et à llms.txt, invisibles sur la page.
-      intro: `Je suis pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Je réalise principalement des pentests (tests d'intrusion) d'API et d'applications mobiles, ainsi que d'applications web.`,
+      intro: `Je suis Camille HACQUET, pentester et développeur backend freelance, basé à ${place.locality} (${place.department}, ${place.region.fr}). Je réalise principalement des pentests (tests d'intrusion) d'API et d'applications mobiles, ainsi que d'applications web.`,
       paragraphs: [
         "Trois ans de développement d'API Node.js / NestJS en entreprise, scalables et à fort trafic en production, m'ont appris comment elles sont construites\u00a0; le pentest et le bug bounty, comment elles cèdent.",
         "J'ai mené des tests d'intrusion dans de nombreux secteurs, notamment celui des transports en commun, et je participe régulièrement à des programmes de bug bounty.",
         "Ce qui m'anime le plus\u00a0: la rétro-ingénierie, sur Android, sur le web comme sur des applications natives.",
       ],
+      // Registre des faits confirmés. `link` désigne un lien de `site`.
+      register: [
+        { k: 'Hall of Fame', v: 'Swile', link: 'hallOfFame', hint: ', Hall of Fame sécurité' },
+        { k: 'Bug bounty', v: 'Participation régulière à des programmes' },
+        { k: 'Secteurs', v: 'Nombreux, dont les transports en commun' },
+      ],
       linkedin: 'Profil LinkedIn',
     },
     faq: {
-      eyebrow: 'FAQ',
       title: 'Questions fréquentes',
       // Seules les entrées sans `draft: true` sont affichées.
       items: [
@@ -200,15 +225,27 @@ export const content = {
         },
         {
           q: 'Faites-vous aussi du développement\u00a0?',
-          a: "Oui. Je suis développeur backend, spécialisé dans les API\u00a0: j'ai trois ans de développement d'API Node.js / NestJS en entreprise, scalables et à fort trafic en production.",
+          a: 'Oui. Développeur backend spécialisé Node.js et NestJS, je conçois et développe des API avec la sécurité intégrée dès le départ, et non ajoutée après coup.',
+        },
+        // À CONFIRMER : les deux questions suivantes viennent de faqDrafts.
+        {
+          q: 'Quelle différence entre un pentest et un programme de bug bounty\u00a0?',
+          a: "Un test d'intrusion est une mission cadrée\u00a0: un périmètre et un rapport définis à l'avance. Un programme de bug bounty reste ouvert dans le temps\u00a0: des chercheurs indépendants signalent les failles qu'ils trouvent. Les deux approches se complètent.",
+        },
+        {
+          q: 'Que faut-il préparer avant un test\u00a0?',
+          a: "Le périmètre à tester, un environnement et des comptes de test, ainsi qu'un interlocuteur technique joignable pendant la mission.",
         },
       ],
     },
     contact: {
-      eyebrow: 'Contact',
       title: 'Un périmètre à tester, une API à construire\u00a0?',
       lead: 'Décrivez-moi votre contexte en quelques lignes\u00a0: je reviens vers vous pour en discuter.',
-      email: 'Écrire un email',
+      // Liste affichée sous l'adresse : les lignes à remplir de `body`.
+      // L'adresse figure ici en clair : lisible par les assistants et les
+      // modes lecture, sans doubler le bouton.
+      checklist: `Pour un premier message à ${site.email}, indiquez\u00a0:`,
+      button: 'Me contacter par email',
       linkedin: 'Me contacter sur LinkedIn',
       subject: "Projet de pentest ou de développement d'API",
       // Corps pré-rempli de l'email : quelques questions pour cadrer la demande.
@@ -226,7 +263,9 @@ export const content = {
     footer: {
       tagline: `Pentest, rétro-ingénierie et développement backend. Basé à ${place.locality}, ${place.region.fr}.`,
       rights: 'Tous droits réservés.',
+      privacy: "Site statique\u00a0: aucun cookie, aucune mesure d'audience.",
       legal: 'Mentions légales',
+      linkedin: 'LinkedIn',
       sections: 'Sections du site',
     },
     notFound: {
@@ -279,12 +318,12 @@ export const content = {
       ogTitle: 'Camille HACQUET | Freelance pentester & backend developer',
       ogDescription:
         'API, mobile and web penetration testing, reverse engineering, Node.js / NestJS API development.',
-      ogImageAlt: 'Camille HACQUET | API, mobile and web pentest, reverse engineering, backend development',
+      ogImageAlt: 'Camille HACQUET | Pentest API, mobile, web | Reverse engineering | Backend',
       notFoundTitle: 'Camille HACQUET | Page not found',
       jobTitle: 'Freelance pentester and backend developer',
       bio: `Camille HACQUET is a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. He mainly performs API and mobile application pentests (penetration tests), and also web application tests.`,
-      // Lignes « Key facts » de llms.txt : des phrases explicites, lisibles
-      // hors contexte (llms.txt n'est publié qu'en anglais).
+      // Lignes « Key facts » de en/llms.txt : des phrases explicites,
+      // lisibles hors contexte.
       keyFacts: [
         [
           'Main activity',
@@ -320,12 +359,13 @@ export const content = {
       reverse: 'Reverse engineering',
       dev: 'Development',
       about: 'About',
+      faq: 'FAQ',
+      contact: 'Contact',
       cta: 'Get in touch',
       langLabel: 'Language',
       home: 'Back to home',
       label: 'Main navigation',
       skip: 'Skip to content',
-      scroll: 'See more',
       homeLabel: 'Camille HACQUET, home',
       newWindow: '(new window)',
       sep: ': ',
@@ -334,11 +374,9 @@ export const content = {
       title: ['Get your APIs and mobile apps tested', 'before attackers get to them.'],
       lead: 'Pentester, backend developer and bug hunter: I find your flaws and give you what you need to fix them.',
       primary: 'Describe your project by email',
-      secondary: 'View my LinkedIn',
     },
     pentest: {
       eyebrow: 'API, mobile and web penetration testing',
-      cta: 'Describe your scope by email',
       title: 'Find what an attacker would find, and explain it to you.',
       lead: 'My home turf: APIs and the mobile apps that consume them. Every engagement ends with a report whose findings your developers can reproduce and fix.',
       cards: [
@@ -355,6 +393,39 @@ export const content = {
           text: 'Front end, back end and sessions: injections, XSS, broken isolation between accounts, misconfigurations.',
         },
       ],
+      method: {
+        title: 'How an engagement runs',
+        steps: [
+          {
+            name: 'Scoping',
+            text: 'We define the scope, the duration and the level of information (black, grey or white box) together, to fit your context and constraints. I scope the engagement, run the tests and write the report: your questions go to the person who found the flaw.',
+          },
+          {
+            name: 'Testing',
+            text: 'I look for what an attacker would look for: authentication, access control, business logic, traffic between the app and its server. Bug bounty taught me to hunt on real, already-audited targets where the obvious flaws are long gone.',
+          },
+          {
+            name: 'Report',
+            text: "Every vulnerability is written up so your developers can replay it, then fix it. The recommendations account for the reality of your codebase: a developer's eye, not a generic checklist.",
+          },
+          // À CONFIRMER
+          {
+            name: 'Retest',
+            text: 'Once the fixes are deployed, I check that every reported flaw is actually closed, and the report is updated with the outcome of this retest.',
+          },
+        ],
+      },
+      // À CONFIRMER
+      report: {
+        title: 'What you receive',
+        items: [
+          'An executive summary with the overall risk level',
+          'The scope, method and limits of the test',
+          'The list of vulnerabilities, ranked by severity',
+          'For each flaw: impact, steps to replay it, recommended fix',
+          'The outcome of the retest',
+        ],
+      },
     },
     reverse: {
       eyebrow: 'Android, web and native app reverse engineering',
@@ -379,56 +450,31 @@ export const content = {
       eyebrow: 'Node.js / NestJS API development',
       title: 'APIs built by someone who spends his time breaking them.',
       lead: 'A backend developer specialised in Node.js and NestJS, I design and build APIs with security built in from the start, not bolted on afterwards.',
-      items: [
+      spec: [
+        { k: 'Stack', v: 'Node.js, NestJS' },
+        { k: 'Experience', v: 'Three years of scalable APIs under heavy production traffic' },
         {
-          title: 'API design and development',
-          text: 'Backend API design and development in Node.js / NestJS.',
-        },
-        {
-          title: 'High-traffic APIs',
-          text: 'Three years building scalable APIs under heavy production traffic.',
-        },
-        {
-          title: 'Security by design',
-          text: "Authentication, access control and input validation designed with an attacker's reflexes.",
-        },
-      ],
-    },
-    why: {
-      title: 'Why work with me?',
-      cta: 'Talk about your engagement',
-      cards: [
-        {
-          title: 'One point of contact',
-          text: 'I scope the engagement, run the tests and write the report: your questions go to the person who found the flaw.',
-        },
-        {
-          title: "A developer's eye",
-          text: 'Reproducible vulnerabilities and recommendations that account for the reality of your codebase.',
-        },
-        {
-          title: 'Field experience',
-          text: 'Bug bounty taught me to hunt on real, already-audited targets where the obvious flaws are long gone.',
-        },
-        {
-          title: 'Tailored engagements',
-          text: 'Scope, duration and level of information (black, grey or white box) are defined with you, to fit your context and constraints.',
+          k: 'Approach',
+          v: "Security by design: authentication, access control and input validation designed with an attacker's reflexes",
         },
       ],
     },
     about: {
-      eyebrow: 'About',
       title: 'Camille HACQUET',
-      intro: `I am a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. I mainly carry out API and mobile application pentests (penetration tests), and also web application tests.`,
+      intro: `I am Camille HACQUET, a freelance pentester and backend developer based in ${place.locality}, ${place.region.en}, ${place.countryName.en}. I mainly carry out API and mobile application pentests (penetration tests), and also web application tests.`,
       paragraphs: [
         'Three years of building scalable, high-traffic Node.js / NestJS APIs in production at a company taught me how they are put together; pentesting and bug bounty taught me how they give way.',
         'I have carried out penetration tests in many sectors, public transport among them, and regularly take part in bug bounty programmes.',
         'What drives me most: reverse engineering, on Android, on the web and on native applications.',
       ],
+      register: [
+        { k: 'Hall of Fame', v: 'Swile', link: 'hallOfFame', hint: ', security Hall of Fame' },
+        { k: 'Bug bounty', v: 'Regular participation in programmes' },
+        { k: 'Sectors', v: 'Many, including public transport' },
+      ],
       linkedin: 'LinkedIn profile',
     },
     faq: {
-      eyebrow: 'FAQ',
       title: 'Frequently asked questions',
       items: [
         {
@@ -437,15 +483,24 @@ export const content = {
         },
         {
           q: 'Do you also do development work?',
-          a: 'Yes. I am a backend developer specialised in APIs, with three years of building scalable, high-traffic Node.js / NestJS APIs in production at a company.',
+          a: 'Yes. A backend developer specialised in Node.js and NestJS, I design and build APIs with security built in from the start, not bolted on afterwards.',
+        },
+        // À CONFIRMER
+        {
+          q: 'What is the difference between a pentest and a bug bounty programme?',
+          a: 'A penetration test is a scoped engagement: the scope and the report are defined in advance. A bug bounty programme stays open over time: independent researchers report the flaws they find. The two approaches complement each other.',
+        },
+        {
+          q: 'What should be prepared before a test?',
+          a: 'The scope to test, a test environment and test accounts, and a technical contact who can be reached during the engagement.',
         },
       ],
     },
     contact: {
-      eyebrow: 'Contact',
       title: 'A scope to test, an API to build?',
       lead: "Tell me about your context in a few lines and I'll get back to you to discuss it.",
-      email: 'Send an email',
+      checklist: `In a first message to ${site.email}, please include:`,
+      button: 'Email me',
       linkedin: 'Reach me on LinkedIn',
       subject: 'Pentest or API development project',
       body: [
@@ -462,7 +517,9 @@ export const content = {
     footer: {
       tagline: `Pentest, reverse engineering and backend development. Based in ${place.locality}, ${place.region.en} (${place.countryName.en}).`,
       rights: 'All rights reserved.',
+      privacy: 'Static site: no cookies, no audience measurement.',
       legal: 'Legal notice',
+      linkedin: 'LinkedIn',
       sections: 'Site sections',
     },
     notFound: {
@@ -514,35 +571,15 @@ export const faqDrafts = {
   fr: [
     {
       draft: true,
-      q: 'Quelle différence entre un pentest et un programme de bug bounty ?',
-      a: "Un test d'intrusion est une mission cadrée : un périmètre et un rapport définis à l'avance. Un programme de bug bounty reste ouvert dans le temps : des chercheurs indépendants signalent les failles qu'ils trouvent. Les deux approches se complètent.",
-    },
-    {
-      draft: true,
       q: 'Que contient le rapport ?',
       a: 'Chaque vulnérabilité y est décrite avec les étapes pour la reproduire, son impact et des recommandations de correction.',
-    },
-    {
-      draft: true,
-      q: 'Que faut-il préparer avant un test ?',
-      a: "Le périmètre à tester, un environnement et des comptes de test, ainsi qu'un interlocuteur technique joignable pendant la mission.",
     },
   ],
   en: [
     {
       draft: true,
-      q: 'What is the difference between a pentest and a bug bounty programme?',
-      a: 'A penetration test is a scoped engagement: the scope and the report are defined in advance. A bug bounty programme stays open over time: independent researchers report the flaws they find. The two approaches complement each other.',
-    },
-    {
-      draft: true,
       q: 'What does the report contain?',
       a: 'Each vulnerability is described with the steps to reproduce it, its impact and recommendations for fixing it.',
-    },
-    {
-      draft: true,
-      q: 'What should be prepared before a test?',
-      a: 'The scope to test, a test environment and test accounts, and a technical contact who can be reached during the engagement.',
     },
   ],
 }

@@ -7,7 +7,7 @@ export default function NotFound({ homeUrls }) {
     <main id="main">
       <section className="section legal">
         <div className="container legal__inner">
-          <a className="brand" href={homeUrls.fr} aria-label={site.name}>
+          <a className="brand" href={homeUrls.fr} aria-label={content.fr.nav.homeLabel}>
             <span className="brand__first">{site.firstName}</span>{' '}
             <span className="brand__last">{site.lastName}</span>
           </a>

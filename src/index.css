@@ -1,47 +1,79 @@
 /* Points de rupture (les media queries ne peuvent pas lire de variable) :
    - 960px : en dessous, une seule colonne et menu des sections masqué ;
    - 560px : téléphone ;
-   - 380px : très petits écrans (320 px), l'en-tête se resserre.
-   Le premier écran plein cadre demande 961px de large et 660px de haut. */
+   - 380px : très petits écrans (320 px), l'en-tête se resserre ;
+   - 560px et 700px de haut : le premier écran remplit le téléphone.
+   Accueil : sur ordinateur, chaque partie fait la hauteur de l'écran (voir
+   .screen) ; sur téléphone, chaque partie a la hauteur de son contenu
+   (bloc « Téléphone : mise en page compacte », en fin de fichier).
+   Les media queries ne règlent que la page (en-tête, marges, bande). Les
+   blocs (offres, étapes, cibles, fiches techniques, liste du
+   contact) suivent la largeur de leur .container, par des requêtes de
+   conteneur aux seuils équivalents : 920px et 528px.
+
+   Direction : fond blanc, encre bleu ardoise, le violet du logo pour les
+   liens et le focus. Une seule famille, Archivo.
+   Aucune image, aucune animation au défilement. Le seul élément marquant est
+   le grand titre ; seule la mission, vraie suite d'étapes, est numérotée.
+   Pour changer de thème, seules les variables de :root changent. */
 
 :root {
-  /* Thème sombre : fond presque noir, texte couleur papier. */
-  --bg: #101114;
-  --bg-alt: #16181d;
-  --surface: #1d2027;
-  --text: #f3f0e8;
-  --muted: #b8bcc5;
-  --border: rgba(243, 240, 232, 0.16);
-  --rule: #f3f0e8;
-  /* Violet de la marque (le trait du logo), éclairci pour le fond sombre. */
-  --accent: #a99bff;
-  --accent-ink: #101114;
-  --accent-soft: rgba(169, 155, 255, 0.2);
-  --accent-glow: rgba(169, 155, 255, 0.2);
-  --ok: #6fe3a5;
-  --bg-veil: rgba(16, 17, 20, 0.82);
-  --alt-veil: rgba(243, 240, 232, 0.028);
-  --danger: #ff8a9a;
-  --danger-soft: rgba(255, 138, 154, 0.12);
-  /* Aplats inversés (boutons pleins, bandeau de contact) : papier clair,
-     texte sombre. */
-  --ink: #f3f0e8;
-  --on-ink: #101114;
-  --on-ink-muted: #4f525a;
-  --on-ink-accent: #4a39cf;
-  --on-ink-accent-ink: #ffffff;
-  --on-ink-border: rgba(16, 17, 20, 0.32);
-  --radius: 6px;
-  --radius-lg: 16px;
-  /* Marge en bas du premier écran. */
-  --hero-bottom: clamp(24px, 5vh, 48px);
+  --bg: #ffffff;
+  /* Encre : 15,8:1 sur blanc. */
+  --text: #15233a;
+  /* Texte secondaire : 5,9:1 sur blanc, 5,3:1 sur la bande. */
+  --muted: #586579;
+  /* Violet du logo, foncé pour le contraste : 6,2:1 sur blanc. */
+  --accent: #5b45e0;
+  --accent-ink: #ffffff;
+  /* Premier écran : violet très pâle (encre 13,6:1, secondaire 5,1:1,
+     lien 5,4:1). */
+  --hero-bg: #efecff;
+  /* Fond des parties une sur deux. */
+  --tint: #f6f5fc;
+  /* Bande du déroulé de mission : indigo profond (blanc 15,9:1, texte
+     secondaire 9,5:1, points 7,5:1). */
+  --band-bg: #1e1856;
+  /* Illustration du premier écran (ordinateur) : routes et trame, sur le
+     fond violet pâle. */
+  --art-line: #c3b8ff;
+  --art-grid: #cbc2fb;
+  --art-halo: rgba(91, 69, 224, 0.14);
+  --art-glow: rgba(91, 69, 224, 0.08);
+  --on-band: #ffffff;
+  --on-band-muted: #c9c3f2;
+  --on-band-accent: #b3a7ff;
+  /* Bloc contact : bleu ardoise de l'encre (blanc 15,8:1, secondaire
+     7,7:1). */
+  --contact-bg: #15233a;
+  --on-contact: #ffffff;
+  --on-contact-muted: #aeb6c4;
+  /* Fond de la pastille de nom et du panneau du bloc contact (téléphone et
+     ordinateur). */
+  --on-contact-veil: rgba(255, 255, 255, 0.08);
+  /* Ombre du bouton violet du premier écran (téléphone et ordinateur). */
+  --accent-shadow: rgba(91, 69, 224, 0.7);
+  /* Arrondi des boutons (téléphone et ordinateur). */
+  --btn-radius: 10px;
+  --border: #e1e4eb;
+  --rule: #15233a;
+  --danger: #a3221a;
+  /* Aplat sombre (bouton plein, bloc contact). */
+  --ink: #15233a;
+  --on-ink: #ffffff;
+  --on-ink-border: rgba(255, 255, 255, 0.24);
+  --radius: 4px;
   --gutter: 20px;
-  --section-pad: 104px;
-  --split-gap: 88px;
+  --section-gap: clamp(80px, 10vw, 136px);
+  /* Marges haut et bas d'un écran. */
+  --screen-pad: clamp(28px, 6vh, 96px);
+  --col-gap: 48px;
+  /* Largeur de lecture. */
+  --measure: 62ch;
   /* Hauteur de l'en-tête collant (72px + 1px de bordure). */
   --header-h: 73px;
-  --font: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: dark;
+  --font: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
 }
 
 *,
@@ -52,7 +84,11 @@
 
 html {
   scroll-behavior: smooth;
+  /* 100 % : la taille de texte choisie dans le navigateur est respectée. */
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
+  /* Le défilement s'arrête sous l'en-tête collant. */
+  scroll-padding-top: var(--header-h);
 }
 
 body {
@@ -60,8 +96,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: 1.125rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -69,12 +105,12 @@ body {
 h1,
 h2,
 h3,
+h4,
 p,
 ul,
 ol,
 dl,
-dd,
-figure {
+dd {
   margin: 0;
 }
 
@@ -89,13 +125,9 @@ a {
   text-decoration: none;
 }
 
-/* Les sections et le contenu principal s'arrêtent juste sous l'en-tête
-   collant. Ils reçoivent le focus par script (navigation, lien d'évitement)
-   sans afficher de contour : ce ne sont pas des éléments cliquables. */
-section[id],
-#main {
-  scroll-margin-top: var(--header-h);
-}
+/* Les sections reçoivent le focus par script (navigation, lien
+   d'évitement) sans afficher de contour : ce ne sont pas des éléments
+   cliquables. L'arrêt sous l'en-tête vient de scroll-padding-top. */
 
 [tabindex="-1"]:focus {
   outline: none;
@@ -112,46 +144,35 @@ section[id],
   color: var(--accent-ink);
 }
 
+/* Titres élargis : la voix du site. */
 h1,
 h2 {
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 6.4vw, 5rem);
+  font-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.9rem);
 }
 
 h2 {
-  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  max-width: 26ch;
+  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.6rem);
 }
 
-h3 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+h3,
+h4 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.3;
 }
 
 .container {
   width: min(1200px, 100% - 2 * var(--gutter));
   margin-inline: auto;
-}
-
-.accent {
-  color: var(--accent);
-}
-
-.eyebrow {
-  font-family: var(--font);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 20px;
+  container-type: inline-size;
 }
 
 /* Présent dans le texte de la page, mais invisible à l'écran. */
@@ -173,24 +194,28 @@ h3 {
   display: none;
 }
 
-/* Sur-titre placé à l'intérieur d'un titre : même rendu qu'en paragraphe. */
-h1 > .eyebrow,
-h2 > .eyebrow {
+/* Libellé de la prestation, sous le titre de section. */
+.subtitle {
   display: block;
-  line-height: 1.65;
-  text-wrap: wrap;
+  margin-top: 14px;
+  color: var(--accent);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 
 .lead {
+  max-width: var(--measure);
+  margin-top: 24px;
   color: var(--muted);
-  font-size: 1.12rem;
-  max-width: 54ch;
+  font-size: 1.125rem;
   text-wrap: pretty;
 }
 
 .skip {
   position: absolute;
-  left: 16px;
+  inset-inline-start: 16px;
   top: -60px;
   z-index: 100;
   padding: 10px 16px;
@@ -204,18 +229,18 @@ h2 > .eyebrow {
   top: 16px;
 }
 
-/* ---------- Boutons ---------- */
+/* ---------- Boutons et liens ---------- */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 15px 22px;
+  padding: 16px 24px;
   border-radius: var(--radius);
   border: 1px solid var(--ink);
-  font-weight: 700;
-  font-size: 0.98rem;
+  font-weight: 650;
+  font-size: 1rem;
   line-height: 1.2;
   white-space: nowrap;
   transition:
@@ -235,12 +260,8 @@ h2 > .eyebrow {
   color: var(--accent-ink);
 }
 
-.btn--ghost:hover {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-
 .btn--sm {
+  min-height: 44px;
   padding: 10px 16px;
   font-size: 0.9rem;
 }
@@ -249,14 +270,14 @@ h2 > .eyebrow {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 40px;
 }
 
 /* Lien dans le texte : souligné en permanence, pour ne pas le distinguer du
    texte par la seule couleur. */
 .link {
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
@@ -266,23 +287,40 @@ h2 > .eyebrow {
   text-decoration-thickness: 2px;
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 36px;
+}
+
 /* ---------- En-tête ---------- */
+
+/* Repère de 8 px en haut du document : quand il sort de la fenêtre, l'en-tête
+   affiche son filet (IntersectionObserver, voir App.jsx). */
+.header-sentinel {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 8px;
+  pointer-events: none;
+}
 
 .header {
   position: sticky;
   top: 0;
   z-index: 50;
-  /* Transparent en haut de page : le ruban du premier écran passe dessous. */
+  /* En haut de page, même fond que le premier écran ; blanc au défilement. */
+  background: var(--hero-bg);
   border-bottom: 1px solid transparent;
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .header.is-scrolled {
-  background: var(--bg-veil);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--bg);
   border-color: var(--border);
 }
 
@@ -296,7 +334,8 @@ h2 > .eyebrow {
 
 .brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  min-height: 44px;
   gap: 0.34em;
   font-size: 1.08rem;
   white-space: nowrap;
@@ -333,6 +372,14 @@ h2 > .eyebrow {
   text-decoration-color: currentColor;
 }
 
+/* Partie en cours de lecture : couleur et soulignement épais (pas la
+   couleur seule). */
+.nav a[aria-current] {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
 .header__actions {
   display: flex;
   align-items: center;
@@ -345,13 +392,18 @@ h2 > .eyebrow {
 }
 
 .lang a {
-  display: block;
-  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
   color: var(--muted);
   font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
   transition: color 0.18s ease;
 }
 
@@ -359,558 +411,410 @@ h2 > .eyebrow {
   color: var(--text);
 }
 
-/* Langue active : couleur et trait (pas la couleur seule). */
+/* Langue active : même soulignement violet que le lien de la partie en
+   cours dans le menu (couleur et trait, pas la couleur seule). */
 .lang a.is-active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 /* ---------- Premier écran ---------- */
 
+/* Premier écran : fond violet pâle (l'en-tête prend le même fond tant
+   qu'on est en haut de page), sur toute la hauteur de la fenêtre sous
+   l'en-tête, ordinateur comme téléphone : exactement la zone d'arrêt du
+   défilement. Le passage au blanc de la partie suivante fait la
+   délimitation et se découvre au défilement. Titre centré dans la
+   hauteur. */
 .hero {
-  position: relative;
-  /* Le premier écran remonte sous l'en-tête, pour que le ruban parte du
-     haut de la fenêtre. */
-  margin-top: calc(-1 * var(--header-h));
-  padding: calc(var(--header-h) + 56px) 0 var(--hero-bottom);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--header-h));
+  background: var(--hero-bg);
 }
 
-/* Ruban de lumière : il couvre tout le premier écran, calé à droite. */
-.hero__ribbon {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  /* Calque à part : le ruban n'est pas redessiné quand le titre bouge. */
-  transform: translateZ(0);
-  /* Le ruban s'éteint juste avant le bas du premier écran. */
-  -webkit-mask-image: linear-gradient(#000 80%, transparent);
-  mask-image: linear-gradient(#000 80%, transparent);
+.hero__inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding-bottom: 40px;
 }
 
-.hero > .container {
-  position: relative;
+.hero__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 40px;
 }
 
-/* Pas de filet sous le premier écran : la page continue sans coupure. */
-.hero + .section {
-  border-top: 0;
+.hero h1 {
+  max-width: 20ch;
 }
 
-/* Le texte tient dans la moitié gauche ; le ruban occupe la droite. */
-.hero__copy {
-  max-width: 640px;
-  /* Repli : fondu piloté par script (voir App.jsx) quand le navigateur ne
-     connaît pas les animations calées sur le défilement. */
-  opacity: var(--hero-fade, 1);
+/* Illustration du premier écran : ordinateur seulement. */
+.hero__art {
+  display: none;
 }
 
-/* Au défilement, le bloc de titre descend à 45 % de la vitesse de la page et
-   s'efface sur les 60 premiers pour cent d'une hauteur de fenêtre. Animation
-   calée sur le défilement : le navigateur la joue lui-même, image par image,
-   sans script. Réservée à l'ordinateur (écran large, souris) : sur
-   téléphone et tablette, rien ne bouge. */
-@supports (animation-timeline: scroll()) {
-  @media (min-width: 961px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .hero__copy {
-      animation: hero-drift linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 100svh;
-      will-change: transform, opacity;
-    }
+.hero .lead {
+  max-width: 52ch;
+  margin-top: 28px;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3rem);
+}
 
-    .scroll-cue {
-      animation: hero-fade linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 60svh;
-    }
+/* Seul mouvement du site : le titre apparaît en fondu au chargement. Rien
+   ne dépend du script. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 {
+    animation: fade-in 0.5s ease-out both;
   }
 }
 
-/* L'icône de défilement n'existe que là où le premier écran occupe toute la
-   fenêtre et où l'on défile à la souris. */
-@media (min-width: 961px) and (min-height: 660px) and (hover: hover) and (pointer: fine) {
-  .hero .scroll-cue {
-    display: block;
+/* Illustration du premier écran : le chemin d'attaque se trace une fois,
+   puis un anneau s'élargit une seule fois autour de la faille. Tout le
+   mouvement s'arrête de lui-même avant 5 s (RGAA 13.8). Sans mouvement,
+   le dessin est complet et immobile. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 961px) {
+  .hero__art-path {
+    animation: art-draw 1s 0.1s ease-out both;
+  }
+
+  .hero__art-pulse {
+    animation: art-pulse 2.8s 1.9s ease-out 1 both;
   }
 }
 
-@keyframes hero-drift {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-
-  60% {
-    opacity: 0;
-  }
-
-  100% {
-    transform: translate3d(0, 45svh, 0);
-    opacity: 0;
-  }
-}
-
-/* L'icône garde son centrage horizontal pendant le fondu. */
-@keyframes hero-fade {
+@keyframes art-draw {
   from {
-    opacity: 1;
+    stroke-dashoffset: 0.6;
+  }
+}
+
+@keyframes art-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
   }
 
   to {
     opacity: 0;
+    transform: scale(2.1);
   }
 }
 
-.hero h1 {
-  font-size: clamp(2.1rem, 5vw, 3.3rem);
-}
+@keyframes fade-in {
+  from {
+    opacity: 0.001;
+  }
 
-.hero .lead {
-  margin-top: 24px;
-  font-size: 1.12rem;
-  color: var(--text);
-}
-
-/* ---------- Icône de défilement ---------- */
-
-/* Affichée seulement sur ordinateur, quand le premier écran occupe toute la
-   fenêtre. Elle s'efface au défilement, comme le titre. */
-.scroll-cue {
-  display: none;
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  padding: 8px;
-  transform: translateX(-50%);
-  color: var(--text);
-  opacity: var(--hero-fade, 1);
-  transition: color 0.18s ease;
-}
-
-.scroll-cue:hover {
-  color: var(--accent);
-}
-
-.scroll-cue svg {
-  display: block;
-}
-
-/* La molette descend trois fois (moins de 5 secondes), puis reste en place. */
-.scroll-cue__wheel {
-  animation: scroll-wheel 1.5s ease-in-out 3;
-}
-
-@keyframes scroll-wheel {
-  0% {
-    transform: translateY(0);
+  to {
     opacity: 1;
-  }
-
-  70% {
-    transform: translateY(12px);
-    opacity: 0;
-  }
-
-  100% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-}
-
-/* ---------- Titre de la section pentest ---------- */
-
-/* Titre à gauche, texte d'introduction à droite, alignés par le bas. */
-.intro {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--split-gap);
-  align-items: end;
-  margin-bottom: 56px;
-}
-
-.intro .lead {
-  max-width: none;
-}
-
-/* ---------- Illustrations des sections ---------- */
-
-.art-surface {
-  fill: var(--surface);
-  stroke: var(--border);
-}
-
-.art-screen {
-  fill: var(--bg);
-}
-
-.art-panel {
-  fill: var(--surface);
-}
-
-.art-panel-2 {
-  fill: var(--text);
-  opacity: 0.07;
-}
-
-/* Carte mise en avant, au contour violet. */
-.art-card {
-  fill: var(--surface);
-  stroke: var(--accent);
-}
-
-.art-key,
-.art-check {
-  fill: none;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.art-key {
-  stroke: var(--accent);
-}
-
-.art-check {
-  stroke: var(--accent-ink);
-}
-
-.art-rule {
-  stroke: var(--border);
-}
-
-.art-strong,
-.art-mid,
-.art-dim {
-  fill: var(--text);
-}
-
-.art-strong {
-  opacity: 0.8;
-}
-
-.art-mid {
-  opacity: 0.34;
-}
-
-.art-dim {
-  opacity: 0.16;
-}
-
-.art-accent {
-  fill: var(--accent);
-}
-
-.art-accent-soft {
-  fill: var(--accent-soft);
-}
-
-.art-ok {
-  fill: var(--ok);
-}
-
-.art-alert {
-  fill: var(--danger);
-}
-
-.art-flaw {
-  fill: var(--danger-soft);
-  stroke: var(--danger);
-}
-
-.art-link {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 2 7;
-  stroke-linecap: round;
-}
-
-.art-tap {
-  fill: var(--bg);
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-
-/* Sur ordinateur, le premier écran occupe exactement la fenêtre : en-tête
-   compris, il fait 100 % de la hauteur visible. Les tailles suivent la
-   hauteur disponible (unités vh) pour que tout tienne sans défiler. */
-@media (min-width: 961px) and (min-height: 660px) {
-  .hero {
-    display: flex;
-    flex-direction: column;
-    /* min-height : si le texte est agrandi, le bloc s'allonge au lieu de
-       déborder sur la suite. */
-    min-height: 100svh;
-    padding-top: var(--header-h);
-  }
-
-  /* Le bloc de titre est centré dans la hauteur restante. */
-  .hero__main {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    padding-block: clamp(12px, 3vh, 40px);
-  }
-
-  .hero h1 {
-    font-size: clamp(1.9rem, min(3.6vw, 5.8vh), 3.3rem);
-  }
-
-  .hero .lead {
-    margin-top: clamp(12px, 3vh, 28px);
-    font-size: clamp(1rem, 2.3vh, 1.12rem);
-  }
-
-  .hero .actions {
-    margin-top: clamp(14px, 3.4vh, 32px);
   }
 }
 
 /* ---------- Sections ---------- */
 
-.section {
+/* Un écran : la hauteur de la fenêtre sous l'en-tête. Entre 561 et 960 px
+   de large, le titre (.screen__head) reste en haut, à la même place, et le
+   reste du contenu est centré dans la hauteur restante. Au-delà de 960 px,
+   titre et contenu forment un seul bloc centré dans la hauteur (voir le
+   bloc « Ordinateur : grille éditoriale »). Sur téléphone, chaque partie a
+   la hauteur de son contenu. Les parties à peu de contenu
+   (.screen--split) mettent le titre à gauche et le contenu à droite, tous
+   deux centrés en hauteur. Si le contenu est plus haut que l'écran
+   (zoom), la partie s'allonge : rien n'est coupé. Une partie sur
+   deux a un fond teinté, pour que le passage de l'une à l'autre se voie. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--header-h));
+  padding-block: var(--screen-pad);
+}
+
+.screen > .container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* Le contenu sous le titre est centré dans la hauteur restante. */
+.screen > .container > :nth-child(2) {
+  margin-top: auto;
+}
+
+.screen > .container > :last-child {
+  margin-bottom: auto;
+}
+
+/* Titre à gauche, contenu à droite, centrés en hauteur. */
+.screen--split > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  column-gap: calc(2 * var(--col-gap));
+}
+
+.screen--split > .container > * {
+  margin-block: 0;
+}
+
+.screen--split .faq {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Sur ordinateur, chaque partie doit tenir dans la hauteur de l'écran : le
+   texte (en rem) suit la hauteur de la fenêtre, de 16 px de base à 900 px
+   de haut ou plus jusqu'à 13,5 px vers 760 px. Seulement au-delà de 961 px
+   de large : en zoom 200 %, la page est plus étroite et le texte grossit
+   normalement. */
+@media (min-width: 961px) {
+  html {
+    font-size: clamp(84.375%, 1.78vh, 100%);
+  }
+}
+
+.section--tint {
+  background: var(--tint);
+}
+
+/* Nom de la partie, au-dessus du titre, précédé d'un trait violet. */
+.section__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.section__name::before {
+  content: "";
+  width: 32px;
+  height: 3px;
+  background: currentColor;
+}
+
+.contact .section__name {
+  color: var(--on-band-accent);
+}
+
+.subhead {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Pentest ---------- */
+
+/* Les trois offres côte à côte. */
+.offers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--col-gap);
+}
+
+.offers h3 {
+  margin-bottom: 10px;
+}
+
+.offers p {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* Bande pleine largeur : le déroulé d'une mission. */
+.band {
+  background: var(--band-bg);
+  color: var(--on-band);
+}
+
+.band :focus-visible {
+  outline-color: var(--on-band-accent);
+}
+
+/* Déroulé vertical : un point par étape, reliés par une ligne. Points et
+   ligne sont décoratifs (pseudo-éléments sans texte) ; l'ordre est porté
+   par la liste numérotée <ol>. */
+.steps {
+  max-width: calc(var(--measure) + 48px);
+}
+
+.steps > li {
   position: relative;
-  padding: var(--section-pad) 0;
-  /* Les halos des illustrations ne doivent pas élargir la page. */
-  overflow-x: clip;
+  padding-inline-start: 48px;
+  padding-bottom: clamp(1rem, 3vh, 2rem);
 }
 
-.section > .container > .section-head {
-  max-width: 720px;
-  margin-bottom: 56px;
+.steps > li:last-child {
+  padding-bottom: 0;
 }
 
-.section + .section {
+/* Ligne vers le point suivant. */
+.steps > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 1.1em;
+  bottom: -0.35em;
+  width: 2px;
+  background: var(--on-band-accent);
+  opacity: 0.5;
+}
+
+/* Point de l'étape. */
+.steps > li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.3em;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--on-band-accent);
+  border-radius: 50%;
+  background: var(--band-bg);
+}
+
+.steps h4 {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+}
+
+.steps p {
+  color: var(--on-band-muted);
+}
+
+/* Contenu du rapport : liste simple à puce carrée violette. */
+.report {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+
+.report > li {
+  position: relative;
+  padding-block: 6px;
+  padding-inline-start: 24px;
+}
+
+.report > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.95em;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+/* ---------- Rétro-ingénierie ---------- */
+
+/* Le texte d'introduction en grand. */
+.statement {
+  max-width: 34em;
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Trois cibles : intitulé à gauche, texte à droite. */
+.targets {
+  max-width: 980px;
+}
+
+.targets > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--col-gap);
+  padding: 18px 0;
+}
+
+.targets p {
+  color: var(--muted);
+}
+
+/* ---------- Développement, À propos : fiches ---------- */
+
+.spec {
+  max-width: calc(var(--measure) + 14ch);
+}
+
+.spec > div {
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr);
+  gap: 24px;
+  padding: 14px 0;
   border-top: 1px solid var(--border);
 }
 
-/* Voile clair sur une section sur deux. */
-.section--alt {
-  background: var(--alt-veil);
-}
-
-.section-head h2 + .lead {
-  margin-top: 20px;
-}
-
-/* Titre à gauche, contenu à droite. Le titre reste en vue pendant que la
-   liste défile. */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--split-gap);
-  align-items: start;
-}
-
-@media (min-width: 961px) {
-  .split > .section-head {
-    position: sticky;
-    top: calc(var(--header-h) + 40px);
-  }
-}
-
-/* Liste réglée : un filet d'encre en tête, un filet fin entre les lignes. */
-.rows {
-  counter-reset: item;
-  border-top: 1px solid var(--rule);
-}
-
-.rows > li {
-  display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr);
-  column-gap: 12px;
-  row-gap: 8px;
-  padding: 30px 0;
+.spec > div:last-child {
   border-bottom: 1px solid var(--border);
 }
 
-/* Numéro décoratif (01, 02…), généré en CSS : absent du texte de la page. */
-.rows > li::before {
-  counter-increment: item;
-  /* Texte de remplacement vide : le numéro n'est pas lu à voix haute. */
-  content: counter(item, decimal-leading-zero) / "";
-  grid-row: 1 / span 2;
-  font-size: 1.2rem;
-  line-height: 1.25;
-  color: var(--accent);
-}
-
-.rows h3,
-.rows p {
-  grid-column: 2;
-}
-
-.rows p,
-.note p,
-.faq__item p {
+.spec dt {
   color: var(--muted);
 }
 
-/* Appel à l'action en fin de section. */
-.section-cta {
-  margin-top: 40px;
+.spec dd {
+  font-weight: 500;
 }
 
-/* ---------- Cartes illustrées (pentest) ---------- */
-
-.figs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.fig-card {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-alt);
-}
-
-.fig-card__art {
-  padding: 22px 16px;
-  border-bottom: 1px solid var(--border);
-  background: radial-gradient(70% 90% at 50% 0%, var(--accent-glow), transparent 75%);
-}
-
-.fig-card__art svg,
-.feature__art svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.fig-card__body {
-  padding: 26px 28px 30px;
-}
-
-.fig-card h3 {
-  margin-bottom: 10px;
-}
-
-.fig-card p {
-  color: var(--muted);
-}
-
-/* ---------- Texte et illustration côte à côte ---------- */
-
-.feature {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--split-gap);
-  align-items: center;
-}
-
-.feature .section-head {
-  margin-bottom: 40px;
-}
-
-.feature__art {
-  position: relative;
-}
-
-/* Halo violet derrière l'illustration. */
-.feature__art::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  background: radial-gradient(closest-side, var(--accent-glow), transparent);
-  pointer-events: none;
-}
-
-.feature__art svg {
-  position: relative;
-}
-
-@media (min-width: 961px) {
-  .feature--flip > :first-child {
-    order: 2;
-  }
-}
-
-/* ---------- Pourquoi ---------- */
-
-.notes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 56px;
-}
-
-.note {
-  padding: 30px 32px 32px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-}
-
-.note h3 {
-  margin-bottom: 10px;
-}
-
-/* ---------- À propos ---------- */
-
+/* Deux colonnes sur grand écran : le texte, puis le registre. */
 .about {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 72px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--col-gap);
   align-items: start;
 }
 
-/* Le logo sur une pastille légèrement plus claire que le fond. */
-.about__badge {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 22%;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.about__badge svg {
-  width: 58%;
-  height: auto;
-}
-
-.about h2 {
-  margin-bottom: 28px;
+.about__intro {
+  max-width: 34em;
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
+  line-height: 1.5;
 }
 
 .about__text {
-  max-width: 62ch;
+  max-width: var(--measure);
+  margin-top: 18px;
 }
 
-.about__text + .about__text {
-  margin-top: 16px;
+.register {
+  margin-top: 8px;
 }
 
 /* ---------- FAQ ---------- */
 
+/* Deux colonnes sur grand écran. */
 .faq {
-  border-top: 1px solid var(--rule);
-}
-
-.faq__item {
-  padding: 30px 0;
-  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px var(--col-gap);
 }
 
 .faq__item h3 {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+  font-size: 1.2rem;
 }
 
-/* ---------- Contact : bandeau clair, seul aplat inversé ---------- */
+.faq__item p {
+  color: var(--muted);
+}
 
-.section.contact {
-  background: var(--ink);
-  color: var(--on-ink);
-  border-top: 0;
+/* ---------- Contact : seul aplat sombre ---------- */
+
+.contact {
+  background: var(--contact-bg);
+  color: var(--on-contact);
 }
 
 .contact :focus-visible {
-  outline-color: var(--on-ink-accent);
+  outline-color: var(--on-contact);
 }
 
 .contact ::selection {
@@ -918,40 +822,52 @@ h2 > .eyebrow {
   color: var(--ink);
 }
 
-.contact .eyebrow {
-  color: var(--on-ink-accent);
-}
-
-.contact .lead {
-  margin-top: 24px;
-  color: var(--on-ink-muted);
-}
-
-.cta h2 {
+.contact h2 {
   max-width: 18ch;
-  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-size: clamp(2.1rem, 1.4rem + 3vw, 3.6rem);
 }
 
-.contact .btn {
-  border-color: var(--on-ink-border);
+.contact .lead,
+.contact__checklist-intro {
+  color: var(--on-contact-muted);
 }
 
-.contact .btn--primary {
-  background: var(--on-ink);
-  border-color: var(--on-ink);
-  color: var(--ink);
+.contact .link {
+  color: var(--on-contact);
 }
 
-.contact .btn--primary:hover {
-  background: var(--on-ink-accent);
-  border-color: var(--on-ink-accent);
-  color: var(--on-ink-accent-ink);
+.contact__checklist-intro {
+  margin-top: 48px;
 }
 
-.contact .btn--ghost:hover {
-  background: var(--on-ink);
-  border-color: var(--on-ink);
-  color: var(--ink);
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  max-width: 900px;
+  margin-top: 12px;
+}
+
+/* Bouton clair sur le fond sombre du contact. */
+.btn--light {
+  background: var(--on-contact);
+  border-color: var(--on-contact);
+  color: var(--contact-bg);
+}
+
+.btn--light:hover {
+  background: var(--hero-bg);
+  border-color: var(--hero-bg);
+}
+
+.contact__actions {
+  align-items: center;
+  gap: 16px 32px;
+}
+
+.checklist > li {
+  padding: 10px 0;
+  border-top: 1px solid var(--on-ink-border);
 }
 
 /* ---------- Pied de page ---------- */
@@ -993,16 +909,20 @@ h2 > .eyebrow {
 }
 
 .footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
   margin-top: 40px;
   padding-top: 22px;
   border-top: 1px solid var(--border);
   font-size: 0.85rem;
 }
 
-/* ---------- Mentions légales ---------- */
+/* ---------- Mentions légales et 404 ---------- */
 
-.legal {
-  padding-top: 56px;
+.section.legal {
+  padding: 56px 0 var(--section-gap);
 }
 
 .legal__inner {
@@ -1045,34 +965,11 @@ h2 > .eyebrow {
   font-weight: 700;
 }
 
-/* ---------- Apparition au défilement ---------- */
-
-/* L'état masqué ne s'applique que si JavaScript est actif (classe .js posée
-   sur <html> par index.html) : sans script, tout le contenu reste visible. */
-.reveal {
-  transition:
-    opacity 0.5s ease,
-    transform 0.5s ease;
-}
-
-.js .reveal:not(.is-shown) {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-@media print {
-  .js .reveal:not(.is-shown) {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ---------- Responsive ---------- */
 
 @media (max-width: 960px) {
   :root {
-    --section-pad: 80px;
-    --split-gap: 40px;
+    --col-gap: 32px;
   }
 
   /* Sur petit écran, l'en-tête garde le nom, le choix de langue et le bouton
@@ -1081,37 +978,28 @@ h2 > .eyebrow {
     display: none;
   }
 
-  /* Le ruban passe derrière le texte : estompé pour garder le contraste. */
-  .hero__ribbon {
-    opacity: 0.4;
-  }
-
-  .intro,
-  .split,
-  .figs,
-  .feature,
-  .notes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .about {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-
-  .about__badge {
-    width: 88px;
+  /* Les parties « titre à gauche » repassent en colonne. */
+  .screen--split > .container {
+    display: flex;
+    align-items: stretch;
   }
 }
 
 @media (max-width: 560px) {
-  :root {
-    --gutter: 16px;
-    --section-pad: 64px;
+  /* Déroulé de mission plus compact. */
+  .steps > li::after {
+    width: 14px;
+    height: 14px;
+    border-width: 2px;
   }
 
-  body {
-    font-size: 16px;
+  .steps > li:not(:last-child)::before {
+    inset-inline-start: 6px;
+  }
+
+  .steps p {
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
 
   .brand {
@@ -1122,49 +1010,33 @@ h2 > .eyebrow {
     gap: 8px;
   }
 
-  /* Cible tactile confortable pour le seul bouton d'action permanent. */
+  /* Cible tactile confortable pour le seul bouton d'action permanent. Le
+     libellé peut passer à la ligne : avec un espacement de texte agrandi
+     (WCAG 1.4.12), il ne doit pas être coupé. */
   .header .btn--sm {
     min-height: 44px;
     padding: 9px 12px;
     font-size: 0.82rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .header__actions,
+  .brand {
+    min-width: 0;
+  }
+
+  .brand {
+    flex-wrap: wrap;
   }
 
   .header__inner {
     gap: 10px;
   }
 
-  .btn {
+  .hero .btn {
     white-space: normal;
     text-align: center;
-  }
-
-  .hero .actions li,
-  .cta .actions li,
-  .hero .actions .btn,
-  .cta .btn {
-    width: 100%;
-  }
-
-  .hero {
-    padding-top: calc(var(--header-h) + 32px);
-  }
-
-  .hero h1 {
-    font-size: 2.3rem;
-  }
-
-  .hero .lead {
-    font-size: 1.05rem;
-    margin-top: 20px;
-  }
-
-  .hero .actions {
-    margin-top: 24px;
-  }
-
-  .rows > li {
-    grid-template-columns: 2.4rem minmax(0, 1fr);
-    padding: 24px 0;
   }
 
   .footer__links {
@@ -1177,8 +1049,478 @@ h2 > .eyebrow {
   }
 }
 
+/* ---------- Blocs : largeur de leur conteneur ---------- */
+
+@container (max-width: 920px) {
+  .about,
+  .faq,
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .register {
+    margin-top: 16px;
+  }
+
+  .offers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .targets > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+@container (max-width: 528px) {
+  .spec > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .checklist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Téléphone : mise en page compacte ----------
+   Placé après les requêtes de conteneur pour l'emporter sur elles. Échelle
+   de texte resserrée (16 / 15 / 13 px pour le texte, 24 à 27 px pour les
+   titres de partie), même marge en haut et en bas de chaque partie, et des
+   parties à la hauteur de leur contenu : plus d'écran plein, plus de vide.
+   Les listes deviennent des lignes compactes sur un panneau teinté. */
+@media (max-width: 560px) {
+  :root {
+    --m-pad: 52px;
+    --m-gap: 28px;
+    --panel: var(--tint);
+    --panel-radius: 12px;
+    /* Liseré décoratif des questions (sans exigence de contraste). */
+    --faq-rule: #cfc7fb;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  /* Premier écran : à la hauteur de son contenu, le début de la partie
+     suivante apparaît en bas et invite à défiler. */
+  .hero {
+    min-height: 0;
+  }
+
+  .hero__inner {
+    gap: 0;
+    padding-bottom: 0;
+  }
+
+  .hero__main {
+    justify-content: flex-start;
+    padding-block: clamp(28px, 6svh, 56px) clamp(36px, 7svh, 64px);
+  }
+
+  .hero h1 {
+    max-width: none;
+    font-size: clamp(2rem, 1.1rem + 5vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .hero .lead {
+    margin-top: 18px;
+    color: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  .hero .actions {
+    margin-top: 28px;
+  }
+
+  .hero .btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 20px;
+    border-radius: var(--btn-radius);
+  }
+
+  /* Parties : hauteur du contenu, marges égales. */
+  .screen {
+    min-height: 0;
+    padding-block: var(--m-pad);
+  }
+
+  .screen > .container {
+    gap: var(--m-gap);
+  }
+
+  .screen > .container > :nth-child(2),
+  .screen > .container > :last-child {
+    margin-block: 0;
+  }
+
+  /* Nom de la partie : pastille violette, repère constant (couleurs dans
+     le bloc commun au téléphone et à l'ordinateur). */
+  .section__name {
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 5px 12px 5px 10px;
+    font-size: 0.8125rem;
+  }
+
+  .section__name::before {
+    width: 14px;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.6vw, 1.7rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .subtitle {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+  }
+
+  .lead {
+    margin-top: 14px;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h3,
+  h4 {
+    font-size: 1rem;
+  }
+
+  .subhead {
+    margin-bottom: 14px;
+    font-size: 1.1875rem;
+  }
+
+  /* Panneau : fond teinté, lignes séparées par un filet discret. */
+  .offers,
+  .targets {
+    display: block;
+    max-width: none;
+    padding: 4px 18px;
+    border-radius: var(--panel-radius);
+    background: var(--panel);
+  }
+
+  .section--tint .targets {
+    background: var(--bg);
+  }
+
+  .offers > li,
+  .targets > li {
+    display: block;
+    padding: 16px 0;
+  }
+
+  .offers > li + li,
+  .targets > li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  /* Fiches (développement, à propos) : panneau arrondi, clé au-dessus de
+     la valeur. */
+  .spec {
+    max-width: none;
+    padding-inline: 16px;
+    border-radius: var(--panel-radius);
+    background: var(--panel);
+  }
+
+  .section--tint .spec {
+    background: var(--bg);
+  }
+
+  .spec > div {
+    padding: 12px 0;
+  }
+
+  .spec > div:first-child {
+    border-top: 0;
+  }
+
+  .spec > div:last-child {
+    border-bottom: 0;
+  }
+
+  .offers h3,
+  .targets h3 {
+    margin-bottom: 4px;
+  }
+
+  .offers p,
+  .targets p {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .spec dt {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .spec dd {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* Lien dans une fiche (Hall of Fame) : zone tactile agrandie par un
+     rembourrage vertical, sans changer la hauteur de la ligne. */
+  .spec dd .link {
+    padding-block: 14px;
+  }
+
+  /* Ce que vous recevez : lignes à puce violette. */
+  .report > li {
+    padding-block: 7px;
+    padding-inline-start: 22px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .report > li::before {
+    top: 0.95em;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+  }
+
+  /* Déroulé : bande indigo, points reliés. Trait violet au-dessus du
+     titre : même repère que les autres parties. */
+  .band .subhead {
+    margin-bottom: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .band .subhead::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-bottom: 14px;
+    background: var(--on-band-accent);
+  }
+
+  .steps > li {
+    padding-inline-start: 34px;
+    padding-bottom: 22px;
+  }
+
+  .steps h4 {
+    margin-bottom: 4px;
+    font-size: 1.0625rem;
+  }
+
+  .steps > li::after {
+    top: 0.2em;
+  }
+
+  .steps > li:not(:last-child)::before {
+    top: calc(0.2em + 14px);
+    bottom: -0.2em;
+    opacity: 0.45;
+  }
+
+  /* Rétro-ingénierie : introduction en texte courant un peu plus grand. */
+  .statement {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  /* À propos : violet pâle (bloc commun), registre dans une carte
+     blanche. */
+  .about {
+    gap: 24px;
+  }
+
+  .about > div:last-child {
+    padding: 4px 16px 16px;
+    border-radius: var(--panel-radius);
+    background: var(--bg);
+  }
+
+  #about .spec {
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .about__intro {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .about__text {
+    margin-top: 14px;
+    color: var(--muted);
+  }
+
+  .register {
+    margin-top: 0;
+  }
+
+  .links {
+    margin-top: 16px;
+  }
+
+  /* Liens isolés : 44 px de haut. Les éléments en ligne flexibles perdent
+     l'espace qui précède la flèche : le « gap » la rétablit. */
+  .links a,
+  .contact__actions .link,
+  .legal__inner > .link {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.25em;
+    min-height: 44px;
+  }
+
+  /* FAQ : question et réponse, liseré violet. */
+  .faq {
+    gap: 22px;
+  }
+
+  .faq__item {
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid var(--faq-rule);
+  }
+
+  .faq__item h3 {
+    margin-bottom: 6px;
+    font-size: 1rem;
+  }
+
+  .faq__item p {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  /* Contact. */
+  .contact h2 {
+    font-size: clamp(1.6rem, 1.2rem + 2vw, 1.9rem);
+  }
+
+  .contact__checklist-intro {
+    margin-top: 0;
+    font-size: 0.9375rem;
+  }
+
+  .checklist {
+    margin-top: 8px;
+  }
+
+  .checklist > li {
+    position: relative;
+    padding: 6px 0;
+    padding-inline-start: 22px;
+    border: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .checklist > li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 2px;
+    top: 0.95em;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--on-band-accent);
+  }
+
+  .contact__actions {
+    gap: 6px;
+    margin-top: 24px;
+  }
+
+  .contact__actions > li:first-child {
+    width: 100%;
+  }
+
+  .contact .btn {
+    width: 100%;
+    min-height: 52px;
+    border-radius: var(--btn-radius);
+  }
+
+  /* Pied de page : deux colonnes de liens. */
+  .footer {
+    padding: 36px 0 24px;
+    font-size: 0.875rem;
+  }
+
+  .footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px 16px;
+  }
+
+  .footer__inner > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer .brand {
+    margin-bottom: 2px;
+  }
+
+  .footer__nav ul,
+  .footer__links {
+    gap: 0;
+  }
+
+  .footer__nav a,
+  .footer__links a {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.25em;
+    min-width: 44px;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+
+  .footer__bottom {
+    margin-top: 20px;
+    padding-top: 16px;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Téléphone assez haut : le premier écran remplit l'écran, titre,
+   introduction et bouton groupés et centrés en hauteur. */
+@media (max-width: 560px) and (min-height: 700px) {
+  .hero {
+    min-height: calc(100svh - var(--header-h));
+  }
+
+  .hero__main {
+    justify-content: center;
+    padding-block: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.25rem, 1.2rem + 6vw, 2.75rem);
+  }
+
+  .hero .lead {
+    font-size: 1.125rem;
+  }
+}
+
 /* Très petits écrans (320 px) : l'en-tête doit tenir sans déborder. */
 @media (max-width: 380px) {
+  :root {
+    --gutter: 16px;
+  }
+
   .brand {
     font-size: 0.8rem;
   }
@@ -1188,14 +1530,538 @@ h2 > .eyebrow {
     font-size: 0.76rem;
   }
 
+  /* À 320 px, 44 px de large ne tiennent pas : 36 px, au-dessus du
+     minimum de 24 px de WCAG 2.2 AA. La hauteur reste de 44 px. */
   .lang a {
-    padding: 5px 5px;
+    min-width: 36px;
+    padding: 0 2px;
     font-size: 0.72rem;
   }
 
   .header__actions,
   .header__inner {
     gap: 6px;
+  }
+
+  .hero .btn {
+    gap: 8px;
+    padding-inline: 12px;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---------- Téléphone et ordinateur : couleurs communes ----------
+   Ce que la mise en page compacte du téléphone et la grille de
+   l'ordinateur partagent ; la tablette (561 à 960 px) garde le style de
+   base. Placé après les blocs du téléphone et avant celui de l'ordinateur,
+   qui n'en reprennent que les tailles et les marges. */
+@media (max-width: 560px), (min-width: 961px) {
+  .hero__accent {
+    color: var(--accent);
+  }
+
+  /* Premier écran : bouton violet, la couleur de la marque. */
+  .hero .btn--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 10px 24px -12px var(--accent-shadow);
+  }
+
+  .hero .btn--primary:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* Nom de la partie : pastille violette, repère constant. */
+  .section__name {
+    width: fit-content;
+    border-radius: 999px;
+    background: var(--hero-bg);
+    line-height: 1.3;
+  }
+
+  .section__name::before {
+    height: 2px;
+  }
+
+  .section--tint .section__name,
+  #about .section__name {
+    background: var(--bg);
+  }
+
+  .contact .section__name {
+    background: var(--on-contact-veil);
+  }
+
+  /* À propos : violet pâle. */
+  #about {
+    background: var(--hero-bg);
+  }
+}
+
+/* ---------- Ordinateur : grille éditoriale ----------
+   Au-delà de 960 px de large uniquement (le téléphone n'est pas touché).
+   Chaque partie se compose sur une grille de 12 colonnes ; titre et
+   contenu forment un seul bloc, centré dans la hauteur de l'écran. */
+@media (min-width: 961px) {
+  :root {
+    --grid-gap: 32px;
+    --panel-radius: 14px;
+    /* Liseré des questions : le violet du logo (6,2:1 sur blanc). */
+    --faq-rule-desktop: var(--accent);
+    /* Carte sombre du développement : reflet violet, ombre portée et
+       filets entre les lignes. */
+    --dev-card-glow: rgba(123, 104, 238, 0.35);
+    --dev-card-shadow: rgba(30, 24, 86, 0.6);
+    --dev-card-rule: rgba(255, 255, 255, 0.16);
+  }
+
+  .hero__inner,
+  .hero__main,
+  .screen > .container {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+
+  .screen > .container {
+    row-gap: clamp(2rem, 5.5vh, 3.5rem);
+    align-content: center;
+    align-items: start;
+  }
+
+  /* :nth-child(n) sert seulement à monter la spécificité à (0,3,0), pour
+     l'emporter sur les marges de base (:nth-child(2), :last-child). Une
+     règle de placement d'un enfant doit avoir au moins cette spécificité
+     (par exemple .contact > .container > .screen__head + div). */
+  .screen > .container > :nth-child(n) {
+    grid-column: 1 / -1;
+    margin-block: 0;
+  }
+
+  .header .btn--sm {
+    border-radius: var(--btn-radius);
+  }
+
+  /* Nom de la partie : pastille violette (couleurs dans le bloc commun). */
+  .section__name {
+    gap: 10px;
+    padding: 6px 14px 6px 12px;
+    font-size: 0.875rem;
+  }
+
+  .section__name::before {
+    width: 16px;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+  }
+
+  /* Titres de partie : une échelle plus affirmée. */
+  h2 {
+    max-width: 22ch;
+    font-size: clamp(2.2rem, 1.2rem + 1.6vw, 2.9rem);
+  }
+
+  /* Premier écran : lecture verticale, titre, introduction puis bouton,
+     alignés à gauche et centrés dans la hauteur. */
+  .hero__inner {
+    grid-template-rows: 1fr auto;
+    row-gap: 0;
+  }
+
+  .hero__main {
+    grid-column: 1 / -1;
+  }
+
+  .hero__main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+    padding-top: 0;
+  }
+
+  .hero .lead {
+    margin-top: 1.75rem;
+    color: var(--text);
+    font-size: clamp(1.125rem, 0.95rem + 0.35vw, 1.25rem);
+  }
+
+  .hero .actions {
+    margin-top: 2.25rem;
+  }
+
+  .hero .btn--primary {
+    border-radius: var(--btn-radius);
+  }
+
+  /* Illustration : colonnes 8 à 12, à la hauteur du titre et du texte.
+     Le dessin est posé en absolu : il ne change pas la hauteur de
+     l'écran. */
+  .hero__main {
+    grid-row: 1;
+  }
+
+  .hero__art {
+    display: block;
+    position: relative;
+    grid-column: 8 / 13;
+    grid-row: 1;
+    margin-left: 24px;
+  }
+
+  .hero__art svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .hero__art pattern circle {
+    fill: var(--art-grid);
+  }
+
+  .hero__art-glow-stop {
+    stop-color: var(--art-glow);
+  }
+
+  .hero__art-glow-stop--end {
+    stop-opacity: 0;
+  }
+
+  /* Routes plus fines que le chemin d'attaque. */
+  .hero__art-lines {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hero__art-stop,
+  .hero__art-hub {
+    fill: var(--bg);
+    stroke: var(--art-line);
+    stroke-width: 4;
+  }
+
+  .hero__art-hub {
+    stroke: var(--accent);
+  }
+
+  .hero__art-path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+
+  .hero__art-halo {
+    fill: var(--art-halo);
+  }
+
+  .hero__art-target {
+    fill: var(--accent);
+    stroke: var(--bg);
+    stroke-width: 4;
+  }
+
+  /* Anneau qui s'élargit autour de la faille. */
+  .hero__art-pulse {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Pentest : titre et introduction côte à côte. */
+  #pentest .screen__head {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: end;
+  }
+
+  #pentest .screen__head h2 {
+    grid-column: 1 / 8;
+  }
+
+  #pentest .screen__head .lead {
+    grid-column: 8 / 13;
+    margin: 0;
+    color: var(--text);
+  }
+
+  /* Trois offres sur des panneaux teintés. */
+  .offers {
+    gap: var(--grid-gap);
+  }
+
+  .offers > li {
+    padding: 1.75rem 1.75rem 2rem;
+    border-radius: var(--panel-radius);
+    background: var(--tint);
+  }
+
+  .offers > li::before {
+    content: "";
+    display: block;
+    width: 28px;
+    height: 3px;
+    margin-bottom: 1.1rem;
+    background: var(--accent);
+  }
+
+  /* Ce que vous recevez : intitulé au-dessus, liste en deux colonnes de
+     texte suivi (pas de vide entre des lignes de hauteurs différentes). */
+  #pentest .report {
+    display: block;
+    columns: 2;
+    column-gap: var(--grid-gap);
+  }
+
+  #pentest .report > li {
+    break-inside: avoid;
+  }
+
+  /* Déroulé de mission : titre affirmé à gauche, calé sur le haut de la
+     frise à droite. */
+  .band > .container > .subhead {
+    grid-column: 1 / 6;
+    max-width: 12ch;
+    font-size: clamp(2.2rem, 1.2rem + 1.6vw, 2.9rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .band .subhead::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-bottom: 20px;
+    background: var(--on-band-accent);
+  }
+
+  .band > .container > .steps {
+    grid-column: 6 / 13;
+    max-width: none;
+  }
+
+  .steps > li {
+    padding-bottom: clamp(1.25rem, 3.5vh, 2.25rem);
+  }
+
+  .steps h4 {
+    font-size: 1.3rem;
+  }
+
+  /* Rétro-ingénierie : titre et texte d'introduction à gauche, les trois
+     cibles dans un panneau blanc à droite. */
+  #reverse > .container {
+    align-items: center;
+  }
+
+  #reverse > .container > .screen__head {
+    grid-column: 1 / 8;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  #reverse > .container > .statement {
+    grid-column: 1 / 8;
+    grid-row: 2;
+    align-self: start;
+    max-width: none;
+    font-size: clamp(1.3rem, 0.95rem + 0.75vw, 1.6rem);
+    line-height: 1.5;
+  }
+
+  #reverse > .container > .targets {
+    grid-column: 9 / 13;
+    grid-row: 1 / 3;
+    max-width: none;
+    padding: 0.5rem 2rem;
+    border-radius: var(--panel-radius);
+    background: var(--bg);
+  }
+
+  #reverse .targets > li {
+    display: block;
+    padding: 1.4rem 0;
+  }
+
+  #reverse .targets > li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  #reverse .targets h3 {
+    margin-bottom: 6px;
+  }
+
+  #reverse .targets p {
+    font-size: 1rem;
+  }
+
+  /* Développement : titre à gauche, fiche technique sur une carte indigo,
+     seule carte sombre et seule ombre portée de la page (blanc 15,9:1,
+     clés 9,5:1). */
+  #dev > .container,
+  .contact > .container {
+    align-items: center;
+  }
+
+  #dev > .container > .screen__head {
+    grid-column: 1 / 6;
+  }
+
+  #dev > .container > .screen__head h2 {
+    font-size: clamp(2.4rem, 1.2rem + 2.1vw, 3.3rem);
+  }
+
+  #dev > .container > .spec {
+    grid-column: 6 / 13;
+    max-width: none;
+    padding: 1rem 2.5rem;
+    border-radius: var(--panel-radius);
+    background: radial-gradient(80% 120% at 100% 0%, var(--dev-card-glow), transparent 60%), var(--band-bg);
+    color: var(--on-band);
+    box-shadow: 0 24px 50px -24px var(--dev-card-shadow);
+  }
+
+  #dev .spec > div {
+    grid-template-columns: 11ch minmax(0, 1fr);
+    padding: 1.75rem 0;
+    border-color: var(--dev-card-rule);
+  }
+
+  #dev .spec > div:first-child,
+  #about .spec > div:first-child {
+    border-top: 0;
+  }
+
+  #dev .spec > div:last-child {
+    border-bottom: 0;
+  }
+
+  #dev .spec dt {
+    color: var(--on-band-muted);
+  }
+
+  #dev .spec dd {
+    font-size: 1.2rem;
+    line-height: 1.5;
+  }
+
+  /* À propos : violet pâle, titre au-dessus, texte à gauche et faits dans
+     une carte blanche à droite, calée sur le haut du texte. */
+  #about .about {
+    grid-template-columns: subgrid;
+    column-gap: var(--grid-gap);
+  }
+
+  #about .about > div:first-child {
+    grid-column: 1 / 8;
+  }
+
+  #about .about > div:last-child {
+    grid-column: 9 / 13;
+    align-self: start;
+    padding: 0.75rem 2rem 1.75rem;
+    border-radius: var(--panel-radius);
+    background: var(--bg);
+  }
+
+  #about .spec > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 1.1rem 0;
+  }
+
+  #about .spec dt {
+    font-size: 0.9rem;
+  }
+
+  .register {
+    margin-top: 0;
+  }
+
+  .links {
+    margin-top: 1.25rem;
+  }
+
+  .about__intro {
+    font-size: clamp(1.25rem, 0.95rem + 0.6vw, 1.45rem);
+  }
+
+  .about__text {
+    max-width: none;
+  }
+
+  /* FAQ : quatre questions en deux colonnes, liseré violet. */
+  #faq .faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.75rem, 4.5vh, 2.75rem) var(--grid-gap);
+  }
+
+  .faq__item {
+    padding-inline-start: 1.5rem;
+    border-inline-start: 3px solid var(--faq-rule-desktop);
+  }
+
+  /* Contact : titre à gauche, consignes et actions à droite. */
+  .contact > .container > .screen__head {
+    grid-column: 1 / 7;
+  }
+
+  .contact > .container > .screen__head + div {
+    grid-column: 7 / 13;
+    padding: 2.25rem 2.5rem 2.5rem;
+    border-radius: var(--panel-radius);
+    background: var(--on-contact-veil);
+  }
+
+  .contact__checklist-intro {
+    margin-top: 0;
+  }
+
+  /* Consignes : puces violettes, sans filets. */
+  .checklist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checklist > li {
+    position: relative;
+    padding: 6px 0;
+    padding-inline-start: 24px;
+    border: 0;
+  }
+
+  .checklist > li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 2px;
+    top: 0.95em;
+    width: 7px;
+    height: 7px;
+    background: var(--on-band-accent);
+  }
+
+  .contact__actions {
+    gap: 16px 28px;
+    margin-top: 2rem;
+  }
+
+  .contact .btn {
+    border-radius: var(--btn-radius);
   }
 }
 
@@ -1211,16 +2077,5 @@ h2 > .eyebrow {
     animation: none !important;
     /* biome-ignore lint/complexity/noImportantStyles: doit l'emporter sur toutes les transitions du site */
     transition: none !important;
-  }
-
-  .js .reveal:not(.is-shown) {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Sans le fondu au défilement, l'icône resterait visible sous l'en-tête
-     à l'arrivée sur la première section : elle n'est pas affichée. */
-  .hero .scroll-cue {
-    display: none;
   }
 }
