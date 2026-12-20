@@ -1,0 +1,23 @@
+Signature texte brut (messageries sans HTML)
+
+--- Français ---
+
+
+Cordialement,
+
+Camille HACQUET
+Pentester et développeur backend freelance
+Pentest API et mobile | Rétro-ingénierie | Développeur d'API
+camille@hacquet.com | https://hacquet.com | https://www.linkedin.com/in/camille-hacquet/
+Lannion, Bretagne
+
+--- English ---
+
+
+Best regards,
+
+Camille HACQUET
+Freelance pentester and backend developer
+API and mobile pentest | Reverse engineering | API developer
+camille@hacquet.com | https://hacquet.com/en/ | https://www.linkedin.com/in/camille-hacquet/
+Lannion, Brittany, France
