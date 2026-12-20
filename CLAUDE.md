@@ -144,7 +144,6 @@ Firefox ne le propose que si la page contient assez de texte suivi. Son test (`i
 
 - Tous les liens externes passent par un composant unique : même style, flèche `↗` après le texte, ouverture dans une nouvelle fenêtre annoncée. Aucun lien externe ne doit avoir un aspect différent d'une page à l'autre.
 - Tous les liens et boutons d'email portent une flèche `→`, sur toutes les pages.
-- Les liens d'email ouvrent un message pré-rempli, objet et corps définis dans `content.js`.
 - Pour une adresse postale, un lien externe vers un service de cartographie. Pas de carte intégrée.
 
 ## Images
