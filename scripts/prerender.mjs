@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { AI_TRAINING, SITE_URL } from '../seo.config.mjs'
+import { AI_TRAINING, ALLOW_INDEXING, SITE_URL } from '../seo.config.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -91,7 +91,7 @@ for (const marker of [HEAD_MARKER, ROOT_MARKER]) {
 if (!/<html lang="[^"]*">/.test(template)) fail('balise <html lang="…"> absente du gabarit.')
 
 const assets = await readdir(join(dist, 'assets'))
-const fontFiles = ['manrope-latin-wght-normal'].map((name) => {
+const fontFiles = ['archivo-latin-wght-normal'].map((name) => {
   const file = assets.find((asset) => asset.startsWith(`${name}-`) && asset.endsWith('.woff2'))
   if (!file) warn(`police "${name}" introuvable dans dist/assets : pas de préchargement.`)
   return file
@@ -110,12 +110,43 @@ function pageMeta(route) {
     : { title: meta.title, description: meta.description }
 }
 
-// Les mentions légales restent hors index tant qu'un champ est « à compléter ».
-function isIndexable(route) {
+// Mentions légales complètes : aucun champ « à compléter ».
+function isLegalComplete(route) {
   if (route.page !== 'legal') return true
   return !content[route.lang].legal.sections.some((section) =>
     section.rows?.some(([, value]) => value === null || value === undefined),
   )
+}
+
+// Aucune page n'est indexée tant que ALLOW_INDEXING vaut false (textes « À
+// CONFIRMER » dans src/content.js). Les mentions légales restent en plus hors
+// index tant qu'un champ est « à compléter ».
+const isIndexable = (route) => ALLOW_INDEXING && isLegalComplete(route)
+
+// ---------- Contrôles du contenu ----------
+
+// Caractères interdits par les règles typographiques du site : tiret
+// cadratin, tiret demi-cadratin, points de suspension en un caractère, point
+// médian, flèche vers la gauche.
+const FORBIDDEN = /[\u2014\u2013\u2026\u00b7\u2190]/
+
+function checkForbidden(text, where) {
+  const match = text.match(FORBIDDEN)
+  if (!match) return
+  const code = match[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')
+  const around = text.slice(Math.max(0, match.index - 40), match.index + 20).replace(/\s+/g, ' ')
+  fail(`caractère interdit U+${code} dans ${where} : « ${around} »`)
+}
+
+checkForbidden(JSON.stringify(content), 'src/content.js')
+
+// Deux pages du sitemap (ou qui y seraient une fois l'indexation activée) ne
+// doivent jamais avoir le même titre.
+const seenTitles = new Map()
+for (const route of routes.filter(isLegalComplete)) {
+  const { title } = pageMeta(route)
+  if (seenTitles.has(title)) fail(`titre en double : « ${title} » (${seenTitles.get(title)} et ${route.id}).`)
+  seenTitles.set(title, route.id)
 }
 
 const alternatesOf = (route) => routes.filter((other) => other.page === route.page)
@@ -172,7 +203,7 @@ function jsonLd(route) {
       jobTitle: t.meta.jobTitle,
       description: t.meta.bio,
       email: site.email,
-      sameAs: [site.linkedin],
+      sameAs: [site.linkedin, site.companyRegistry],
       address: {
         '@type': 'PostalAddress',
         addressLocality: location.locality,
@@ -192,6 +223,25 @@ function jsonLd(route) {
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
   JSON.parse(json)
   // « < » échappé : le JSON ne peut pas refermer la balise <script>.
+  return `<script type="application/ld+json">${json.replace(/</g, '\\u003c')}</script>`
+}
+
+// Pages autonomes (mentions légales) : la page, rattachée au site et à la
+// personne qui le publie.
+function jsonLdPage(route) {
+  const { title, description } = pageMeta(route)
+  const id = (fragment) => (siteUrl ? `${siteUrl}/#${fragment}` : `#${fragment}`)
+  const json = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': siteUrl ? `${absolute(route)}#webpage` : '#webpage',
+    ...(siteUrl ? { url: absolute(route) } : {}),
+    name: title,
+    description,
+    inLanguage: route.lang,
+    isPartOf: { '@type': 'WebSite', '@id': id('website'), name: site.name },
+    publisher: { '@type': 'Person', '@id': id('person'), name: site.name },
+  })
   return `<script type="application/ld+json">${json.replace(/</g, '\\u003c')}</script>`
 }
 
@@ -255,7 +305,12 @@ function headFor(route) {
     )
   }
   lines.push(meta('twitter:card', withImage ? 'summary_large_image' : 'summary'))
-  if (withImage) lines.push(meta('twitter:image', `${siteUrl}/${OG_IMAGE.file}`))
+  if (withImage) {
+    lines.push(
+      meta('twitter:image', `${siteUrl}/${OG_IMAGE.file}`),
+      meta('twitter:image:alt', t.meta.ogImageAlt),
+    )
+  }
 
   for (const file of fontFiles) {
     if (!file) continue
@@ -271,6 +326,7 @@ function headFor(route) {
   }
 
   if (isHome) lines.push(jsonLd(route))
+  else lines.push(jsonLdPage(route))
   return lines.join('\n    ')
 }
 
@@ -293,6 +349,7 @@ for (const route of routes) {
     .replace(ROOT_MARKER, () => `<div id="root" data-route="${route.id}">${markup}</div>`)
 
   if (!/<h1[\s>]/.test(markup)) fail(`${route.id} : aucun <h1> dans la page.`)
+  checkForbidden(html, `la page ${route.id}`)
   if ((markup.match(/<h1[\s>]/g) ?? []).length > 1) fail(`${route.id} : plusieurs <h1> dans la page.`)
   if (/\bundefined\b/.test(html)) fail(`${route.id} : le texte "undefined" apparaît dans la page.`)
   if (/\[object Object\]/.test(html)) fail(`${route.id} : "[object Object]" apparaît dans la page.`)
@@ -339,52 +396,88 @@ function robotsTxt() {
     ...TRAINING_BOTS.map((bot) => `User-agent: ${bot}`),
     training,
   ]
-  if (siteUrl) lines.push('', `Sitemap: ${siteUrl}/sitemap.xml`)
+  if (siteUrl && ALLOW_INDEXING) lines.push('', `Sitemap: ${siteUrl}/sitemap.xml`)
   return `${lines.join('\n')}\n`
 }
 
 await writeFile(join(dist, 'robots.txt'), robotsTxt())
 written.push('robots.txt')
 
-// ---------- llms.txt ----------
+// ---------- llms.txt (un par langue) ----------
 
-function llmsTxt() {
-  const { fr, en } = content
+// Libellés du fichier, lu par des machines.
+const LLMS_LABELS = {
+  fr: {
+    facts: 'Faits clés',
+    role: 'Rôle',
+    services: 'Prestations',
+    location: 'Lieu',
+    languages: 'Langues du site',
+    contact: 'Contact',
+    pages: 'Pages',
+    other: 'English version',
+  },
+  en: {
+    facts: 'Key facts',
+    role: 'Role',
+    services: 'Services',
+    location: 'Location',
+    languages: 'Site languages',
+    contact: 'Contact',
+    pages: 'Pages',
+    other: 'Version française',
+  },
+}
+
+// Adresse du llms.txt d'une langue : à la racine de son accueil.
+const llmsPath = (lang) => `${routeFor(lang, 'home').path}llms.txt`
+
+function llmsTxt(lang) {
+  const t = content[lang]
+  const l = LLMS_LABELS[lang]
   const { location } = site
   const lines = [
     `# ${site.name}`,
     '',
-    `> ${en.meta.bio}`,
+    `> ${t.meta.bio}`,
     '',
-    fr.meta.bio,
+    `## ${l.facts}`,
     '',
-    '## Key facts',
-    '',
-    `- Role: ${en.meta.jobTitle}`,
-    `- Services: ${[en.pentest.eyebrow, en.reverse.eyebrow, en.dev.eyebrow].join('; ')}`,
-    ...en.meta.keyFacts.map(([key, text]) => `- ${key}: ${text}`),
+    `- ${l.role}: ${t.meta.jobTitle}`,
+    `- ${l.services}: ${[t.pentest.eyebrow, t.reverse.eyebrow, t.dev.eyebrow].join('; ')}`,
+    ...t.meta.keyFacts.map(([key, text]) => `- ${key}: ${text}`),
     `- Hall of Fame: ${site.hallOfFame}`,
-    `- Location: ${[location.locality, location.department, location.region.en, location.countryName.en].join(', ')}`,
-    `- Site languages: ${Object.values(site.languages).join(', ')}`,
+    `- ${l.location}: ${[location.locality, location.department, location.region[lang], location.countryName[lang]].join(', ')}`,
+    `- ${l.languages}: ${Object.values(site.languages).join(', ')}`,
     '',
-    '## Contact',
+    `## ${l.contact}`,
     '',
     `- Email: ${site.email}`,
     `- LinkedIn: ${site.linkedin}`,
   ]
-  if (siteUrl) {
-    lines.push('', '## Pages', '')
-    for (const route of routes.filter(isIndexable)) {
+  const pages = siteUrl ? routes.filter((route) => route.lang === lang && isIndexable(route)) : []
+  if (pages.length > 0) {
+    lines.push('', `## ${l.pages}`, '')
+    for (const route of pages) {
       const { title, description } = pageMeta(route)
       lines.push(`- [${title}](${absolute(route)}): ${description}`)
+    }
+  }
+  if (siteUrl) {
+    for (const other of Object.keys(content).filter((code) => code !== lang)) {
+      lines.push('', `${l.other}: ${siteUrl}/${llmsPath(other)}`)
     }
   }
   // Fichier lu par des machines : espaces simples à la place des insécables.
   return `${lines.join('\n')}\n`.replaceAll('\u00a0', ' ')
 }
 
-await writeFile(join(dist, 'llms.txt'), llmsTxt())
-written.push('llms.txt')
+for (const lang of Object.keys(content)) {
+  const file = join(dist, llmsPath(lang))
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, llmsTxt(lang))
+  written.push(llmsPath(lang))
+}
 
 // ---------- sitemap.xml et 404.html (adresse du site connue) ----------
 
@@ -433,13 +526,19 @@ function notFoundHtml() {
   return html
 }
 
-if (siteUrl) {
+// Un build précédent a pu laisser ces fichiers : sans adresse (ou sans
+// indexation pour le sitemap), ils seraient faux.
+if (siteUrl && ALLOW_INDEXING) {
   await writeFile(join(dist, 'sitemap.xml'), sitemapXml())
-  await writeFile(join(dist, '404.html'), notFoundHtml())
-  written.push('sitemap.xml', '404.html')
+  written.push('sitemap.xml')
 } else {
-  // Un build précédent a pu en laisser : sans adresse, ils seraient faux.
   await rm(join(dist, 'sitemap.xml'), { force: true })
+}
+
+if (siteUrl) {
+  await writeFile(join(dist, '404.html'), notFoundHtml())
+  written.push('404.html')
+} else {
   await rm(join(dist, '404.html'), { force: true })
 }
 
@@ -451,8 +550,12 @@ await rm(join(dist, '.DS_Store'), { force: true })
 console.log(`\n[prerender] ${written.length} fichiers écrits dans dist/ :`)
 for (const file of written) console.log(`  - ${file}`)
 
+if (!ALLOW_INDEXING) {
+  warn('ALLOW_INDEXING vaut false (seo.config.mjs) : toutes les pages sont en noindex, pas de sitemap.')
+}
+
 for (const route of routes) {
-  if (!isIndexable(route)) {
+  if (!isLegalComplete(route)) {
     warn(
       `${route.id} : mentions légales incomplètes ("à compléter" dans src/content.js) → page en noindex et absente du sitemap.`,
     )
