@@ -446,14 +446,14 @@ function llmsTxt(lang) {
     `- ${l.role}: ${t.meta.jobTitle}`,
     `- ${l.services}: ${[t.pentest.eyebrow, t.reverse.eyebrow, t.dev.eyebrow].join('; ')}`,
     ...t.meta.keyFacts.map(([key, text]) => `- ${key}: ${text}`),
-    `- Hall of Fame: ${site.hallOfFame}`,
+    `- [Hall of Fame](${site.hallOfFame})`,
     `- ${l.location}: ${[location.locality, location.department, location.region[lang], location.countryName[lang]].join(', ')}`,
     `- ${l.languages}: ${Object.values(site.languages).join(', ')}`,
     '',
     `## ${l.contact}`,
     '',
-    `- Email: ${site.email}`,
-    `- LinkedIn: ${site.linkedin}`,
+    `- [Email](mailto:${site.email}): ${site.email}`,
+    `- [LinkedIn](${site.linkedin})`,
   ]
   const pages = siteUrl ? routes.filter((route) => route.lang === lang && isIndexable(route)) : []
   if (pages.length > 0) {
@@ -465,7 +465,7 @@ function llmsTxt(lang) {
   }
   if (siteUrl) {
     for (const other of Object.keys(content).filter((code) => code !== lang)) {
-      lines.push('', `${l.other}: ${siteUrl}/${llmsPath(other)}`)
+      lines.push('', `- [${l.other}](${siteUrl}/${llmsPath(other)})`)
     }
   }
   // Fichier lu par des machines : espaces simples à la place des insécables.
