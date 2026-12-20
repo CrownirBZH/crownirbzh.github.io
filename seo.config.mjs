@@ -18,9 +18,9 @@ export const SITE_URL = process.env.SITE_URL ?? 'https://hacquet.com'
 //   false : toutes les pages portent <meta name="robots" content="noindex">,
 //           et ni sitemap.xml ni la liste des pages de llms.txt ne les citent ;
 //   true  : indexation normale.
-// À laisser sur false tant qu'un texte de src/content.js est marqué
-// « À CONFIRMER ». Peut aussi se passer au build :  ALLOW_INDEXING=true bun run build
-export const ALLOW_INDEXING = (process.env.ALLOW_INDEXING ?? 'false') === 'true'
+// À repasser sur false tant qu'un texte de src/content.js est marqué
+// « À CONFIRMER ». Peut aussi se passer au build :  ALLOW_INDEXING=false bun run build
+export const ALLOW_INDEXING = (process.env.ALLOW_INDEXING ?? 'true') === 'true'
 
 // Robots d'entraînement de modèles d'IA (GPTBot, ClaudeBot, Google-Extended,
 // CCBot, Applebot-Extended) :

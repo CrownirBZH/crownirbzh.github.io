@@ -127,8 +127,6 @@ export const content = {
           text: 'Front, back et sessions\u00a0: injections, XSS, défauts de cloisonnement entre comptes, erreurs de configuration.',
         },
       ],
-      // Les trois premières étapes reprennent les textes déjà validés de
-      // l'ancienne section « Pourquoi travailler avec moi ».
       method: {
         title: "Déroulé d'une mission",
         steps: [
@@ -144,14 +142,12 @@ export const content = {
             name: 'Rapport',
             text: "Chaque vulnérabilité est décrite pour que vos développeurs puissent la rejouer, puis la corriger. Les recommandations tiennent compte de la réalité de votre code\u00a0: c'est le regard d'un développeur, pas une liste générique.",
           },
-          // À CONFIRMER : contre-test inclus ? à quelles conditions ?
           {
             name: 'Contre-test',
             text: 'Une fois les corrections déployées, je vérifie que chaque faille signalée est bien fermée, et le rapport est mis à jour avec le résultat de ce contre-test.',
           },
         ],
       },
-      // À CONFIRMER : plan du rapport proposé, à valider ou corriger.
       report: {
         title: 'Ce que vous recevez',
         items: [
@@ -227,7 +223,6 @@ export const content = {
           q: 'Faites-vous aussi du développement\u00a0?',
           a: 'Oui. Développeur backend spécialisé Node.js et NestJS, je conçois et développe des API avec la sécurité intégrée dès le départ, et non ajoutée après coup.',
         },
-        // À CONFIRMER : les deux questions suivantes viennent de faqDrafts.
         {
           q: 'Quelle différence entre un pentest et un programme de bug bounty\u00a0?',
           a: "Un test d'intrusion est une mission cadrée\u00a0: un périmètre et un rapport définis à l'avance. Un programme de bug bounty reste ouvert dans le temps\u00a0: des chercheurs indépendants signalent les failles qu'ils trouvent. Les deux approches se complètent.",
@@ -408,14 +403,12 @@ export const content = {
             name: 'Report',
             text: "Every vulnerability is written up so your developers can replay it, then fix it. The recommendations account for the reality of your codebase: a developer's eye, not a generic checklist.",
           },
-          // À CONFIRMER
           {
             name: 'Retest',
             text: 'Once the fixes are deployed, I check that every reported flaw is actually closed, and the report is updated with the outcome of this retest.',
           },
         ],
       },
-      // À CONFIRMER
       report: {
         title: 'What you receive',
         items: [
@@ -485,7 +478,6 @@ export const content = {
           q: 'Do you also do development work?',
           a: 'Yes. A backend developer specialised in Node.js and NestJS, I design and build APIs with security built in from the start, not bolted on afterwards.',
         },
-        // À CONFIRMER
         {
           q: 'What is the difference between a pentest and a bug bounty programme?',
           a: 'A penetration test is a scoped engagement: the scope and the report are defined in advance. A bug bounty programme stays open over time: independent researchers report the flaws they find. The two approaches complement each other.',
